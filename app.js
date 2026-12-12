@@ -1,7 +1,7 @@
 /* Artistry Site Plan — app shell: start screen, setup, folders, client list, save & export. */
 (function () {
   "use strict";
-  var APP_VERSION = "v1.0";
+  var APP_VERSION = "v1.0.1";
   var SETTINGS_KEY = "asp-settings", SUITE_CONN_KEY = "artistry-suite-connection", CLIENTS_KEY = "asp-clients", QUEUE_KEY = "asp-sheet-queue";
   var APP_NAME_FOR_SHEET = "Site Plan";
   var FOLDERS = ["driveways", "patios", "pooldecks", "walkways", "other"];
