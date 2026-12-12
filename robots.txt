@@ -1,0 +1,4 @@
+# Crawlers fetch robots.txt from the domain root, not this project path.
+# The noindex,nofollow meta tag on index.html is the effective signal.
+User-agent: *
+Disallow: /

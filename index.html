@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="googlebot" content="noindex, nofollow">
+  <title>Artistry Site Plan</title>
+  <meta name="description" content="Measured, branded site plans for Artistry Pavers.">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Site Plan">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="on-start">
+  <div id="app" aria-hidden="true">
+  <header id="main-header">
+    <button type="button" class="icon-btn" id="home-btn" data-i18n-aria="home" aria-label="Home" data-i18n-aria-fb="Home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+    </button>
+    <img id="brand-logo" src="assets/logo.png" alt="Artistry Site Plan for Hardscaping Experts" width="380" height="81">
+    <button type="button" class="icon-btn mute" id="mute-btn" aria-pressed="false" aria-label="Mute sounds" data-sound="none">
+      <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 5V5L7 10H3zm13.5 2c0-1.77-1.02-3.290-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.640l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v4h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== PLAN SETUP ===================== -->
+  <div id="view-setup" class="view hidden">
+    <div class="editing hidden" id="editing-banner"></div>
+    <section class="s">
+      <h2 data-i18n="clientTitle" data-i18n-fb="Client">Client</h2>
+      <button type="button" class="ghost small pick" id="pick-btn"><span data-i18n="pickClient" data-i18n-fb="Pick client from list">Pick client from list</span></button>
+      <div id="pick-panel" class="pick-panel hidden">
+        <input class="field" id="pick-search" type="search" autocomplete="off" autocapitalize="off" data-i18n-ph="pickSearchPh" placeholder="Search by name or street" data-i18n-ph-fb="Search by name or street">
+        <p class="hint" id="pick-status"></p>
+        <div id="pick-list" class="pick-list"></div>
+        <button type="button" class="ghost small" id="pick-close" data-i18n="close" data-i18n-fb="Close">Close</button>
+      </div>
+      <label class="lbl second" for="client" data-i18n="clientName" data-i18n-fb="Client Name">Client Name</label>
+      <input class="field" id="client" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" data-i18n-ph="clientPh" placeholder="e.g. John Smith" data-i18n-ph-fb="e.g. John Smith">
+      <label class="lbl second" for="street" data-i18n="street" data-i18n-fb="Street">Street</label>
+      <input class="field" id="street" type="text" autocomplete="street-address" autocapitalize="words" enterkeyhint="next" data-i18n-ph="streetPh" placeholder="e.g. 123 Green Ave" data-i18n-ph-fb="e.g. 123 Green Ave">
+      <p class="hint" data-i18n="streetHint" data-i18n-fb="Number and street only. This is what goes in the file name.">Number and street only. This is what goes in the file name.</p>
+      <label class="lbl second" for="city" data-i18n="city" data-i18n-fb="City">City</label>
+      <input class="field" id="city" type="text" autocomplete="address-level2" autocapitalize="words" enterkeyhint="next" data-i18n-ph="cityPh" placeholder="e.g. Palm Beach Gardens" data-i18n-ph-fb="e.g. Palm Beach Gardens">
+      <div class="grid2">
+        <div>
+          <label class="lbl second" for="state" data-i18n="state" data-i18n-fb="State">State</label>
+          <input class="field" id="state" type="text" autocomplete="address-level1" autocapitalize="characters" maxlength="2" placeholder="FL" spellcheck="false">
+        </div>
+        <div>
+          <label class="lbl second" for="zip" data-i18n="zip" data-i18n-fb="Zip">Zip</label>
+          <input class="field" id="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="10" data-i18n-ph="zipPh" placeholder="e.g. 33410" spellcheck="false" data-i18n-ph-fb="e.g. 33410">
+        </div>
+      </div>
+      <label class="lbl second" for="phone" data-i18n="phone" data-i18n-fb="Phone">Phone</label>
+      <input class="field" id="phone" type="tel" inputmode="tel" autocomplete="tel" data-i18n-ph="phonePh" placeholder="e.g. (561) 555-1234" data-i18n-ph-fb="e.g. (561) 555-1234">
+      <label class="lbl second" for="email" data-i18n="clientEmail" data-i18n-fb="Email">Email</label>
+      <input class="field" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" data-i18n-ph="emailPh" placeholder="e.g. jane@email.com" data-i18n-ph-fb="e.g. jane@email.com">
+      <p class="hint" data-i18n="contactHint" data-i18n-fb="Fill in whatever you have. Missing info is added to that client's row when you save.">Fill in whatever you have. Missing info is added to that client's row when you save.</p>
+    </section>
+
+    <section class="s">
+      <h2 data-i18n="scopeTitle" data-i18n-fb="Job Setup">Job Setup</h2>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="action" data-i18n="action" data-i18n-fb="Action">Action</label>
+          <select class="field" id="action">
+            <option value="install" data-i18n="install" data-i18n-fb="Install">Install</option><option value="replace" data-i18n="replace" data-i18n-fb="Replace">Replace</option><option value="expand" data-i18n="expand" data-i18n-fb="Expand">Expand</option><option value="overlay" data-i18n="overlay" data-i18n-fb="Overlay">Overlay</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="job" data-i18n="jobType" data-i18n-fb="Job Type">Job Type</label>
+          <select class="field" id="job">
+            <option value="driveway" data-i18n="driveway" data-i18n-fb="Driveway">Driveway</option><option value="patio" data-i18n="patio" data-i18n-fb="Patio">Patio</option><option value="pool deck" data-i18n="poolDeck" data-i18n-fb="Pool Deck">Pool Deck</option><option value="walkway" data-i18n="walkway" data-i18n-fb="Walkway">Walkway</option><option value="other" data-i18n="other" data-i18n-fb="Other">Other</option>
+          </select>
+          <input class="field other-in hidden" id="job-other" type="text" data-i18n-ph="typeIt" placeholder="Type it" data-i18n-ph-fb="Type it">
+        </div>
+        <div>
+          <label class="lbl" for="existing" data-i18n="existing" data-i18n-fb="Existing Material">Existing Material</label>
+          <select class="field" id="existing">
+            <option value="" data-i18n="none" data-i18n-fb="None">None</option><option value="asphalt" data-i18n="asphalt" data-i18n-fb="Asphalt">Asphalt</option><option value="concrete" data-i18n="concrete" data-i18n-fb="Concrete">Concrete</option><option value="pavers" data-i18n="pavers" data-i18n-fb="Pavers">Pavers</option><option value="travertine" data-i18n="travertine" data-i18n-fb="Travertine">Travertine</option><option value="marble" data-i18n="marble" data-i18n-fb="Marble">Marble</option><option value="porcelain" data-i18n="porcelain" data-i18n-fb="Porcelain">Porcelain</option><option value="gravel" data-i18n="gravel" data-i18n-fb="Gravel">Gravel</option><option value="shellrock" data-i18n="shellrock" data-i18n-fb="Shellrock">Shellrock</option><option value="grass" data-i18n="grass" data-i18n-fb="Grass">Grass</option><option value="dirt" data-i18n="dirt" data-i18n-fb="Dirt">Dirt</option><option value="other" data-i18n="other" data-i18n-fb="Other">Other</option>
+          </select>
+          <input class="field other-in hidden" id="existing-other" type="text" data-i18n-ph="typeIt" placeholder="Type it" data-i18n-ph-fb="Type it">
+        </div>
+        <div>
+          <label class="lbl" for="newmat" data-i18n="newMat" data-i18n-fb="New Material">New Material</label>
+          <select class="field" id="newmat">
+            <option value="pavers" data-i18n="pavers" data-i18n-fb="Pavers">Pavers</option><option value="travertine" data-i18n="travertine" data-i18n-fb="Travertine">Travertine</option><option value="marble" data-i18n="marble" data-i18n-fb="Marble">Marble</option><option value="porcelain" data-i18n="porcelain" data-i18n-fb="Porcelain">Porcelain</option><option value="other" data-i18n="other" data-i18n-fb="Other">Other</option>
+          </select>
+          <input class="field other-in hidden" id="newmat-other" type="text" data-i18n-ph="typeIt" placeholder="Type it" data-i18n-ph-fb="Type it">
+        </div>
+      </div>
+      <label class="lbl second" for="sentence" data-i18n="calloutText" data-i18n-fb="Callout text">Callout text</label>
+      <textarea class="field" id="sentence" rows="3" autocapitalize="sentences"></textarea>
+      <div class="row tight">
+        <button type="button" class="ghost small" id="sentence-reset" data-i18n="rebuild" data-i18n-fb="Rebuild from picks">Rebuild from picks</button>
+      </div>
+      <label class="check"><input type="checkbox" id="add-area"> <span data-i18n="addArea" data-i18n-fb="Add measured area (approx. sq ft)">Add measured area (approx. sq ft)</span></label>
+      <p class="hint" data-i18n="sentenceHint" data-i18n-fb="The sentence writes itself from your picks. Edit it any time. Each shape can have its own callout too.">The sentence writes itself from your picks. Edit it any time. Each shape can have its own callout too.</p>
+    </section>
+
+    <section class="s">
+      <h2 data-i18n="surveyTitle" data-i18n-fb="Survey">Survey</h2>
+      <button type="button" class="primary" id="import-btn" data-i18n="importSurvey" data-i18n-fb="Import Survey (PDF or Photo)">Import Survey (PDF or Photo)</button>
+      <input type="file" id="import-file" accept="application/pdf,.pdf,image/png,image/jpeg,.jpg,.jpeg,.png" class="hidden">
+      <div id="page-pick" class="hidden">
+        <p class="t-sm" data-i18n="pickPage" data-i18n-fb="Pick the page">Pick the page</p>
+        <div id="page-thumbs" class="page-thumbs"></div>
+      </div>
+      <div id="source-info" class="source-info hidden">
+        <img id="source-thumb" alt="">
+        <div><p class="sn" id="source-name"></p><p class="hint" id="source-meta"></p></div>
+      </div>
+      <button type="button" class="primary big-go" id="open-editor" data-i18n="openEditor" data-i18n-fb="Open Plan Editor">Open Plan Editor</button>
+      <p class="hint warn hidden" id="setup-warn"></p>
+    </section>
+  </div>
+
+  <!-- ===================== FOLDERS ===================== -->
+  <div id="view-folders" class="view hidden">
+    <section class="s">
+      <button type="button" class="primary" id="folders-new" data-i18n="newPlan" data-i18n-fb="New Site Plan">New Site Plan</button>
+    </section>
+    <section class="s">
+      <div id="folders-home">
+        <h2 data-i18n="folders" data-i18n-fb="Folders">Folders</h2>
+        <div class="folder-grid" id="folder-grid"></div>
+      </div>
+      <div id="folder-open" class="hidden">
+        <button type="button" class="back" id="folder-back">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+          <span data-i18n="allFolders" data-i18n-fb="All folders">All folders</span>
+        </button>
+        <h2 id="folder-title"></h2>
+        <div id="folder-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <div id="view-settings" class="view hidden">
+    <section class="s">
+      <h2 data-i18n="settings" data-i18n-fb="Settings">Settings</h2>
+      <div class="set-row">
+        <p class="t" data-i18n="language" data-i18n-fb="Language">Language</p>
+        <p class="d" data-i18n="languageD" data-i18n-fb="Changes the app's buttons and menus. Site plans stay in English.">Changes the app's buttons and menus. Site plans stay in English.</p>
+        <button type="button" class="seg" data-setting="lang" data-value="en">English</button>
+        <button type="button" class="seg" data-setting="lang" data-value="es">Español</button>
+      </div>
+      <div class="set-row">
+        <p class="t" data-i18n="appearance" data-i18n-fb="Appearance">Appearance</p>
+        <button type="button" class="seg" data-setting="theme" data-value="dark" data-i18n="dark" data-i18n-fb="Dark">Dark</button>
+        <button type="button" class="seg" data-setting="theme" data-value="light" data-i18n="light" data-i18n-fb="Light">Light</button>
+      </div>
+      <div class="set-row">
+        <p class="t" data-i18n="sound" data-i18n-fb="Sound">Sound</p>
+        <button type="button" class="seg" data-setting="sound" data-value="on" data-i18n="on" data-i18n-fb="On">On</button>
+        <button type="button" class="seg" data-setting="sound" data-value="off" data-i18n="off" data-i18n-fb="Off">Off</button>
+      </div>
+      <div class="set-row">
+        <p class="t" data-i18n="units" data-i18n-fb="Lengths">Lengths</p>
+        <p class="d" data-i18n="unitsD" data-i18n-fb="How side lengths are written on the plan.">How side lengths are written on the plan.</p>
+        <button type="button" class="seg" data-setting="units" data-value="ftin">12' 6"</button>
+        <button type="button" class="seg" data-setting="units" data-value="dec">12.5 ft</button>
+      </div>
+      <div class="set-row">
+        <p class="t" data-i18n="labelSize" data-i18n-fb="Label size">Label size</p>
+        <button type="button" class="seg" data-setting="labelSize" data-value="s" data-i18n="small" data-i18n-fb="Small">Small</button>
+        <button type="button" class="seg" data-setting="labelSize" data-value="m" data-i18n="medium" data-i18n-fb="Medium">Medium</button>
+        <button type="button" class="seg" data-setting="labelSize" data-value="l" data-i18n="large" data-i18n-fb="Large">Large</button>
+      </div>
+      <div class="set-row">
+        <p class="t" data-i18n="badgeDefault" data-i18n-fb="Brand badge on new plans">Brand badge on new plans</p>
+        <button type="button" class="seg" data-setting="badge" data-value="on" data-i18n="on" data-i18n-fb="On">On</button>
+        <button type="button" class="seg" data-setting="badge" data-value="off" data-i18n="off" data-i18n-fb="Off">Off</button>
+      </div>
+      <div class="set-row">
+        <p class="t" data-i18n="sheetTitle" data-i18n-fb="Client list connection">Client list connection</p>
+        <p class="d" data-i18n="sheetD" data-i18n-fb="Lets you pick clients from your Artistry Suite Data sheet.">Lets you pick clients from your Artistry Suite Data sheet.</p>
+        <p class="hint" data-i18n="sheetShared" data-i18n-fb="Shared with other Artistry apps on this device">Shared with other Artistry apps on this device</p>
+        <label class="lbl" for="sheet-url" data-i18n="sheetUrl" data-i18n-fb="Connection URL">Connection URL</label>
+        <input class="field" id="sheet-url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+        <label class="lbl second" for="sheet-key" data-i18n="sheetKey" data-i18n-fb="Private key">Private key</label>
+        <input class="field" id="sheet-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="sheetKeyPh" placeholder="Paste your key" data-i18n-ph-fb="Paste your key">
+        <button type="button" class="primary" id="sheet-test" data-i18n="testConn" data-i18n-fb="Test connection">Test connection</button>
+        <p class="hint" id="sheet-status"></p>
+      </div>
+      <div class="set-row">
+        <p class="t" data-i18n="storage" data-i18n-fb="Storage">Storage</p>
+        <p class="d" id="storage-info"></p>
+      </div>
+    </section>
+    <p class="version" id="version-label">Artistry Site Plan · v1.0</p>
+  </div>
+  </div>
+
+  <!-- ===================== EDITOR (full screen) ===================== -->
+  <div id="editor" class="hidden" aria-hidden="true">
+    <div class="ed-top">
+      <button type="button" class="ed-btn" id="ed-back" data-i18n-aria="backSetup" aria-label="Back to setup" data-i18n-aria-fb="Back to setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+      <div class="ed-title"><span id="ed-name"></span><span id="ed-scale" class="ed-scale"></span></div>
+      <button type="button" class="ed-btn" id="ed-undo" data-i18n-aria="undo" aria-label="Undo" data-i18n-aria-fb="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.5 8c-2.65 0-5.05 1-6.9 2.6L2 7v9h9l-3.62-3.62A7.95 7.95 0 0 1 20.36 16l2.37-.78A10.5 10.5 0 0 0 12.5 8z"/></svg></button>
+      <button type="button" class="ed-btn" id="ed-redo" data-i18n-aria="redo" aria-label="Redo" data-i18n-aria-fb="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.4 10.6A10.46 10.46 0 0 0 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16a8 8 0 0 1 12.73-3.62L13 16h9V7l-3.6 3.6z"/></svg></button>
+      <button type="button" class="ed-btn wide" id="ed-save" data-sound="none"><span data-i18n="saveShort" data-i18n-fb="Save">Save</span></button>
+      <button type="button" class="ed-btn wide accent" id="ed-export"><span data-i18n="exportShort" data-i18n-fb="Export">Export</span></button>
+    </div>
+    <div class="ed-body">
+      <div class="toolbar" id="toolbar" role="toolbar">
+        <button type="button" class="tool" data-tool="select" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2l12 11.2-5.8.5 3.3 7.3-2.2 1-3.2-7.4L7 19z"/></svg></span><span class="tl" data-i18n="tSelect" data-i18n-fb="Select">Select</span></button>
+        <button type="button" class="tool" data-tool="calibrate" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></span><span class="tl" data-i18n="tCalibrate" data-i18n-fb="Calibrate">Calibrate</span></button>
+        <button type="button" class="tool" data-tool="line" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5l11-11"/></svg></span><span class="tl" data-i18n="tLine" data-i18n-fb="Line">Line</span></button>
+        <button type="button" class="tool" data-tool="shape" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 6 6l9-2 5 9-8 7z"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/><circle cx="6" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="4" r="1.6" fill="currentColor"/><circle cx="20" cy="13" r="1.6" fill="currentColor"/></svg></span><span class="tl" data-i18n="tShape" data-i18n-fb="Shape">Shape</span></button>
+        <button type="button" class="tool" data-tool="cutout" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="8" y="8" width="8" height="8" stroke-dasharray="2 2"/></svg></span><span class="tl" data-i18n="tCutout" data-i18n-fb="Cutout">Cutout</span></button>
+        <button type="button" class="tool" data-tool="aggregate" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c3-8 8-12 16-12"/><path d="M17 3l3 3-3 3"/><text x="5" y="11" font-size="8" fill="currentColor" stroke="none" font-weight="700">Σ</text></svg></span><span class="tl" data-i18n="tAggregate" data-i18n-fb="Total">Total</span></button>
+        <button type="button" class="tool" data-tool="setback" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M20 4v16"/><path d="M7 12h10M7 12l3-3M7 12l3 3M17 12l-3-3M17 12l-3 3"/></svg></span><span class="tl" data-i18n="tSetback" data-i18n-fb="Setback">Setback</span></button>
+        <button type="button" class="tool" data-tool="callout" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-6"/><path d="M4 20v-4M4 20h4"/><rect x="10" y="3" width="11" height="9" rx="2"/></svg></span><span class="tl" data-i18n="tCallout" data-i18n-fb="Callout">Callout</span></button>
+        <button type="button" class="tool" data-tool="check" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M3 9v6M21 9v6"/><path d="M9 6l2 2 4-4"/></svg></span><span class="tl" data-i18n="tCheck" data-i18n-fb="Check">Check</span></button>
+        <button type="button" class="tool" data-tool="delete" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></span><span class="tl" data-i18n="tDelete" data-i18n-fb="Delete">Delete</span></button>
+        <span class="tool-sep"></span>
+        <button type="button" class="tool tog" id="tg-arc" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18C4 10 10 4 20 4"/><circle cx="4" cy="18" r="1.6" fill="currentColor"/><circle cx="20" cy="4" r="1.6" fill="currentColor"/></svg></span><span class="tl" data-i18n="tArc" data-i18n-fb="Curve">Curve</span></button>
+        <button type="button" class="tool tog" id="tg-angle" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M4 20V4"/><path d="M4 14a6 6 0 0 1 6 6"/></svg></span><span class="tl" data-i18n="tAngle" data-i18n-fb="Angle lock">Angle lock</span></button>
+        <button type="button" class="tool tog" id="tg-totals" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M4 4l16 16"/></svg></span><span class="tl" data-i18n="tTotalsOnly" data-i18n-fb="Totals only">Totals only</span></button>
+        <button type="button" class="tool tog" id="tg-north" data-sound="none" aria-pressed="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l5 14-5-3-5 3z"/><path d="M9 22v-5l6 5v-5"/></svg></span><span class="tl" data-i18n="tNorth" data-i18n-fb="North">North</span></button>
+        <button type="button" class="tool tog" id="tg-summary" data-sound="none" aria-pressed="true"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span><span class="tl" data-i18n="tSummary" data-i18n-fb="Summary">Summary</span></button>
+        <button type="button" class="tool tog" id="tg-badge" data-sound="none" aria-pressed="true"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="1"/><rect x="4" y="8" width="5" height="8"/><path d="M11 10h8M11 14h6"/></svg></span><span class="tl" data-i18n="tBadge" data-i18n-fb="Badge">Badge</span></button>
+        <button type="button" class="tool" id="tg-fit" data-sound="none"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="tl" data-i18n="tFit" data-i18n-fb="Fit">Fit</span></button>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="cv"></canvas>
+        <canvas id="loupe" width="150" height="150" class="hidden"></canvas>
+        <div class="hintbar" id="hintbar"></div>
+        <button type="button" class="ghost small floating hidden" id="cal-preset-btn" data-i18n="usePrinted" data-i18n-fb="Use printed scale">Use printed scale</button>
+        <div class="drawbar hidden" id="drawbar">
+          <button type="button" class="ghost small" id="db-undo-pt" data-i18n="undoPoint" data-i18n-fb="Undo point">Undo point</button>
+          <button type="button" class="ghost small" id="db-finish" data-i18n="finish" data-i18n-fb="Finish">Finish</button>
+          <button type="button" class="primary small" id="db-close" data-i18n="closeShape" data-i18n-fb="Close shape">Close shape</button>
+          <button type="button" class="primary small hidden" id="db-agg-done" data-i18n="aggDone" data-i18n-fb="Add total">Add total</button>
+          <button type="button" class="ghost small" id="db-cancel" data-i18n="cancel" data-i18n-fb="Cancel">Cancel</button>
+        </div>
+        <div class="zoomtag" id="zoomtag"></div>
+      </div>
+      <aside class="panel hidden" id="panel">
+        <div class="panel-head"><p id="panel-title"></p><button type="button" class="panel-x" id="panel-x" aria-label="Close">×</button></div>
+        <div id="panel-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Calibration dialog -->
+  <div class="modal hidden" id="cal-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 data-i18n="calTitle" data-i18n-fb="Set the scale">Set the scale</h3>
+      <div id="cal-two">
+        <p class="hint" data-i18n="calTwoHint" data-i18n-fb="How long is the line you just marked? Example: 100 or 52' 6&quot;">How long is the line you just marked? Example: 100 or 52' 6"</p>
+        <input class="field" id="cal-dist" type="text" inputmode="decimal" autocomplete="off" placeholder="100">
+        <p class="hint" id="cal-parse"></p>
+      </div>
+      <div id="cal-preset" class="hidden">
+        <p class="hint" data-i18n="calPresetHint" data-i18n-fb="Use the scale printed on the survey (uses the PDF's real page size).">Use the scale printed on the survey (uses the PDF's real page size).</p>
+        <div class="grid2"><div><label class="lbl">1 inch =</label><input class="field" id="cal-preset-ft" type="text" inputmode="decimal" placeholder="20"></div><div><label class="lbl" data-i18n="feet" data-i18n-fb="feet">feet</label><p class="hint">1" = <span id="cal-preset-echo">20</span>'</p></div></div>
+      </div>
+      <div class="row tight">
+        <button type="button" class="ghost small" id="cal-cancel" data-i18n="cancel" data-i18n-fb="Cancel">Cancel</button>
+        <button type="button" class="primary small" id="cal-ok" data-i18n="setScale" data-i18n-fb="Set scale">Set scale</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export dialog -->
+  <div class="modal hidden" id="exp-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 data-i18n="exportTitle" data-i18n-fb="Export">Export</h3>
+      <p class="t-sm" data-i18n="format" data-i18n-fb="Format">Format</p>
+      <div role="group">
+        <button type="button" class="seg" data-export="pdf">PDF</button>
+        <button type="button" class="seg" data-export="jpeg">JPG</button>
+      </div>
+      <p class="hint" id="export-name"></p>
+      <div class="row tight">
+        <button type="button" class="ghost small" id="exp-cancel" data-i18n="close" data-i18n-fb="Close">Close</button>
+        <button type="button" class="primary small" id="exp-go" data-i18n="exportBtn" data-i18n-fb="Create &amp; Share">Create &amp; Share</button>
+      </div>
+      <div id="export-result" class="result hidden">
+        <p id="export-result-text"></p>
+        <div class="row tight">
+          <button type="button" class="primary small" id="share-again" data-i18n="share" data-i18n-fb="Share">Share</button>
+          <button type="button" class="ghost small" id="download-again" data-i18n="download" data-i18n-fb="Download">Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save dialog -->
+  <div class="modal hidden" id="save-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 data-i18n="saveTitle" data-i18n-fb="Save Site Plan">Save Site Plan</h3>
+      <label class="lbl" for="save-name" data-i18n="planName" data-i18n-fb="Plan name">Plan name</label>
+      <input class="field" id="save-name" type="text" autocapitalize="words">
+      <label class="lbl second" for="save-to" data-i18n="saveTo" data-i18n-fb="Save to folder">Save to folder</label>
+      <select class="field" id="save-to"></select>
+      <p class="hint" id="sheet-sync"></p>
+      <div class="row tight">
+        <button type="button" class="ghost small" id="save-cancel" data-i18n="cancel" data-i18n-fb="Cancel">Cancel</button>
+        <button type="button" class="primary small" id="save-go" data-sound="none" data-i18n="saveShort" data-i18n-fb="Save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== START SCREEN ===================== -->
+  <div id="start">
+    <button type="button" class="icon-btn" id="hub-btn" data-i18n-aria="hub" aria-label="Hub" data-i18n-aria-fb="Hub">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" aria-hidden="true">
+  <defs>
+    <linearGradient id="hub-gold" x1="20%" y1="8%" x2="80%" y2="92%">
+      <stop offset="0%" stop-color="#f3e1ae"/>
+      <stop offset="45%" stop-color="#e8c37a"/>
+      <stop offset="100%" stop-color="#b8893a"/>
+    </linearGradient>
+    <clipPath id="hub-clip-I"><circle cx="-9.522" cy="-13.106" r="5.198"/></clipPath>
+    <clipPath id="hub-clip-R"><circle cx="9.522" cy="-13.106" r="5.198"/></clipPath>
+    <clipPath id="hub-clip-T"><circle cx="-15.407" cy="5.006" r="5.198"/></clipPath>
+    <clipPath id="hub-clip-E"><circle cx="15.407" cy="5.006" r="5.198"/></clipPath>
+    <clipPath id="hub-clip-AR"><ellipse cx="0.000" cy="15.800" rx="6.593" ry="4.150"/></clipPath>
+  </defs>
+  <g transform="translate(22 22)">
+    <g fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round">
+      <line x1="-3.359" y1="-4.624" x2="-6.173" y2="-8.496"/>
+      <line x1="3.359" y1="-4.624" x2="6.173" y2="-8.496"/>
+      <line x1="-5.435" y1="1.766" x2="-9.988" y2="3.245"/>
+      <line x1="5.435" y1="1.766" x2="9.988" y2="3.245"/>
+      <line x1="0.000" y1="5.715" x2="0.000" y2="11.150"/>
+    </g>
+    <circle cx="0" cy="0" r="5.000" fill="none" stroke="currentColor" stroke-width="1.300"/>
+    <circle cx="0" cy="0" r="1.950" fill="currentColor" stroke="none"/>
+    <g fill="none" stroke="url(#hub-gold)" stroke-linecap="round">
+      <circle cx="-9.522" cy="-13.106" r="5.198" stroke-width="1.200"/>
+      <circle cx="9.522" cy="-13.106" r="5.198" stroke-width="1.200"/>
+      <circle cx="-15.407" cy="5.006" r="5.198" stroke-width="1.200"/>
+      <circle cx="15.407" cy="5.006" r="5.198" stroke-width="1.200"/>
+      <ellipse cx="0.000" cy="15.800" rx="6.593" ry="4.150" stroke-width="1.200"/>
+    </g>
+    <g clip-path="url(#hub-clip-I)" fill="url(#hub-gold)" stroke="#c9a04a" stroke-width="0.280" stroke-linejoin="round" paint-order="stroke fill">
+      <path d="M-7.414387753804732 -9.55940864220748H-7.282654420471399V-9.458075308874147H-10.920521087138065V-9.55940864220748H-10.788787753804732Q-10.525321087138066 -9.55940864220748 -10.337854420471398 -9.746875308874147Q-10.150387753804733 -9.934341975540814 -10.140254420471399 -10.19780864220748V-16.044741975540813L-11.0218544204714 -16.014341975540813Q-11.873054420471398 -15.983941975540812 -11.933854420471398 -15.386075308874148Q-11.933854420471398 -15.355675308874147 -11.933854420471398 -15.325275308874147Q-11.933854420471398 -15.041541975540813 -11.741321087138065 -14.869275308874146Q-11.548787753804731 -14.697008642207479 -11.254921087138065 -14.697008642207479Q-11.194121087138065 -14.697008642207479 -11.133321087138064 -14.697008642207479V-14.63620864220748Q-11.356254420471398 -14.514608642207481 -11.574121087138064 -14.514608642207481Q-11.791987753804731 -14.514608642207481 -12.014921087138065 -14.646341975540814Q-12.440521087138066 -14.899675308874146 -12.440521087138066 -15.39620864220748Q-12.440521087138066 -15.862341975540813 -12.075721087138065 -16.17140864220748Q-11.710921087138065 -16.480475308874148 -10.930654420471399 -16.510875308874148Q-10.819187753804732 -16.52100864220748 -10.216254420471397 -16.541275308874148Q-9.613321087138065 -16.561541975540813 -9.177587753804731 -16.57167530887415Q-7.921054420471399 -16.632475308874145 -7.282654420471399 -16.754075308874146L-7.262387753804732 -16.652741975540813Q-7.829854420471399 -16.561541975540813 -7.981854420471398 -16.166341975540814Q-8.052787753804733 -15.97380864220748 -8.062921087138065 -15.679941975540814V-10.19780864220748Q-8.062921087138065 -9.934341975540814 -7.8703877538047315 -9.746875308874147Q-7.677854420471399 -9.55940864220748 -7.414387753804732 -9.55940864220748Z"/>
+    </g>
+    <g clip-path="url(#hub-clip-R)" fill="url(#hub-gold)" stroke="#c9a04a" stroke-width="0.280" stroke-linejoin="round" paint-order="stroke fill">
+      <path d="M12.451009976026949 -14.386075308874151Q12.451009976026949 -13.90607530887415 12.188787753804727 -13.501630864429707Q11.926565531582504 -13.097186419985261 11.553232198249171 -12.932741975540818Q11.179898864915838 -12.768297531096373 10.815454420471394 -12.768297531096373Q10.708787753804728 -12.768297531096373 10.61100997602695 -12.777186419985261Q11.171009976026948 -12.661630864429707 11.633232198249171 -12.083853086651928Q11.846565531582504 -11.82607530887415 12.113232198249172 -11.421630864429705Q12.379898864915837 -11.017186419985261 12.486565531582505 -10.866075308874152Q13.019898864915838 -10.101630864429707 13.553232198249171 -9.621630864429706Q14.69100997602695 -8.590519753318596 16.477676642693616 -8.483853086651928V-8.39496419776304Q15.988787753804727 -8.048297531096374 15.25100997602695 -7.897186419985262Q14.815454420471394 -7.808297531096373 14.384343309360283 -7.808297531096373Q13.953232198249172 -7.808297531096373 13.473232198249171 -7.932741975540818Q12.99323219824917 -8.057186419985262 12.531009976026949 -8.306075308874151Q12.068787753804727 -8.55496419776304 11.593232198249172 -9.026075308874152Q11.117676642693617 -9.497186419985262 10.815454420471394 -9.990519753318594Q10.51323219824917 -10.483853086651928 10.291009976026949 -10.932741975540818Q10.068787753804727 -11.381630864429706 9.868787753804728 -11.817186419985262Q9.668787753804727 -12.252741975540818 9.624343309360283 -12.350519753318595Q9.366565531582506 -12.883853086651929 9.162121087138061 -12.94607530887415V-13.03496419776304H9.304343309360283Q9.88212108713806 -13.03496419776304 10.255454420471393 -13.488297531096373Q10.468787753804726 -13.74607530887415 10.504343309360282 -14.026075308874152Q10.539898864915838 -14.306075308874151 10.539898864915838 -14.386075308874151Q10.539898864915838 -15.052741975540817 10.148787753804726 -15.359408642207484Q9.757676642693616 -15.66607530887415 9.259898864915838 -15.66607530887415H8.868787753804726V-10.55496419776304Q8.868787753804726 -10.323853086651928 9.037676642693615 -10.159408642207485Q9.206565531582505 -9.99496419776304 9.437676642693615 -9.99496419776304H9.544343309360283V-9.90607530887415H6.353232198249171V-9.99496419776304H6.468787753804727Q6.699898864915838 -9.99496419776304 6.864343309360282 -10.15496419776304Q7.0287877538047265 -10.31496419776304 7.037676642693616 -10.546075308874151V-15.479408642207485Q7.0287877538047265 -15.808297531096372 6.753232198249171 -15.968297531096372Q6.619898864915838 -16.039408642207484 6.468787753804727 -16.039408642207484H6.3621210871380605V-16.128297531096372H9.828787753804727Q11.153232198249171 -16.128297531096372 11.837676642693616 -15.66607530887415Q12.451009976026949 -15.248297531096373 12.451009976026949 -14.386075308874151Z"/>
+    </g>
+    <g clip-path="url(#hub-clip-T)" fill="url(#hub-gold)" stroke="#c9a04a" stroke-width="0.280" stroke-linejoin="round" paint-order="stroke fill">
+      <path d="M-18.767115563981488 4.259408642207482Q-19.30933778620371 3.779408642207483 -19.30933778620371 3.2282975310963717Q-19.30933778620371 2.7127419755408164 -18.89156000842593 2.3571864199852604Q-18.447115563981487 1.9749641977630388 -17.736004452870375 1.9749641977630388H-13.193782230648154Q-12.918226675092598 1.9749641977630388 -12.598226675092597 1.921630864429705Q-12.278226675092597 1.8682975310963714 -12.144893341759264 1.8149641977630386V3.64607530887415L-12.233782230648153 3.6371864199852606V3.5749641977630384Q-12.233782230648153 2.8549641977630387 -12.767115563981488 2.561630864429705Q-13.024893341759265 2.428297531096372 -13.380448897314821 2.4194086422074825H-14.251560008425932V7.56607530887415Q-14.242671119537043 7.797186419985261 -14.078226675092598 7.957186419985261Q-13.913782230648152 8.117186419985261 -13.682671119537043 8.117186419985261H-13.567115563981488V8.20607530887415H-16.758226675092597V8.117186419985261H-16.64267111953704Q-16.41156000842593 8.117186419985261 -16.247115563981488 7.957186419985261Q-16.082671119537043 7.797186419985261 -16.073782230648153 7.574964197763038V2.4194086422074825H-17.736004452870375Q-18.233782230648153 2.4194086422074825 -18.562671119537043 2.6594086422074827Q-18.944893341759265 2.9349641977630387 -18.944893341759265 3.348297531096372Q-18.944893341759265 3.761630864429705 -18.66933778620371 4.214964197763038Z"/>
+    </g>
+    <g clip-path="url(#hub-clip-E)" fill="url(#hub-gold)" stroke="#c9a04a" stroke-width="0.280" stroke-linejoin="round" paint-order="stroke fill">
+      <path d="M12.624893341759265 8.11718641998526Q12.856004452870376 8.11718641998526 13.020448897314822 7.952741975540815Q13.184893341759265 7.7882975310963705 13.193782230648154 7.557186419985259V2.6327419755408146Q13.184893341759265 2.34829753109637 12.953782230648153 2.1794086422074814Q12.811560008425932 2.072741975540814 12.624893341759265 2.072741975540814H12.50933778620371V1.9838530866519255H15.46933778620371Q15.851560008425931 1.9838530866519255 16.14933778620371 1.9216308644297033Q16.447115563981487 1.8594086422074811 16.52711556398149 1.8238530866519254V3.6549641977630367H16.4382266750926V3.583853086651926Q16.4382266750926 3.0594086422074813 16.144893341759264 2.757186419985259Q15.851560008425931 2.4549641977630365 15.327115563981486 2.4371864199852586H15.016004452870376V4.917186419985259H16.251560008425933Q16.6782266750926 4.90829753109637 16.944893341759265 4.637186419985259Q17.21156000842593 4.366075308874148 17.21156000842593 3.939408642207481V3.9038530866519254H17.300448897314823V6.3749641977630365H17.21156000842593V6.330519753318592Q17.21156000842593 5.912741975540815 16.944893341759265 5.641630864429704Q16.6782266750926 5.370519753318592 16.26044889731482 5.361630864429703H15.016004452870376V7.752741975540815H16.64267111953704Q17.291560008425932 7.752741975540815 17.78933778620371 7.326075308874148Q18.287115563981487 6.899408642207481 18.49156000842593 6.143853086651926H18.58044889731482L18.242671119537043 8.206075308874148H12.50933778620371V8.11718641998526Z"/>
+    </g>
+    <g clip-path="url(#hub-clip-AR)" fill="url(#hub-gold)" stroke="#c9a04a" stroke-width="0.280" stroke-linejoin="round" paint-order="stroke fill">
+      <path d="M2.098055555555556 19.635Q1.5419444444444448 19.96 0.9641666666666673 19.96Q0.3863888888888898 19.96 -0.12999999999999945 19.743333333333332Q-0.6463888888888887 19.526666666666667 -1.1411111111111107 18.988611111111112Q-1.6358333333333328 18.450555555555557 -1.953611111111111 17.67777777777778L-2.148611111111111 17.201111111111114H-3.6941666666666664L-3.9830555555555556 17.87277777777778Q-4.019166666666666 17.96666666666667 -4.019166666666666 18.02444444444445Q-4.019166666666666 18.082222222222224 -3.993888888888889 18.150833333333335Q-3.968611111111111 18.219444444444445 -3.8855555555555554 18.273611111111112Q-3.8024999999999998 18.32777777777778 -3.708611111111111 18.32777777777778H-3.643611111111111V18.400000000000002H-5.254166666666666V18.32777777777778H-5.189166666666667Q-5.023055555555556 18.32777777777778 -4.860555555555555 18.23027777777778Q-4.698055555555555 18.13277777777778 -4.589722222222222 17.93777777777778L-3.1163888888888884 14.702222222222224Q-3.333055555555555 14.10277777777778 -3.4738888888888884 13.896944444444447Q-3.614722222222222 13.691111111111113 -3.708611111111111 13.582777777777778Q-3.881944444444444 13.380555555555556 -4.141944444444444 13.286666666666669Q-4.243055555555555 13.250555555555557 -4.380277777777778 13.250555555555557Q-4.5175 13.250555555555557 -4.690833333333333 13.315555555555557L-4.705277777777778 13.243333333333336Q-4.1274999999999995 12.90388888888889 -3.6002777777777775 12.90388888888889Q-2.8202777777777777 12.90388888888889 -2.1919444444444443 13.669444444444446Q-1.8741666666666665 14.066666666666668 -1.6213888888888883 14.630000000000003L-0.4658333333333333 17.28055555555556Q-0.14805555555555472 18.01 0.0036111111111116756 18.25916666666667Q0.15527777777777807 18.508333333333336 0.2744444444444447 18.68527777777778Q0.39361111111111136 18.862222222222226 0.5091666666666672 18.992222222222225Q0.6247222222222231 19.122222222222224 0.7619444444444445 19.245Q1.0002777777777787 19.46166666666667 1.3613888888888894 19.570000000000004Q1.5130555555555558 19.62055555555556 1.6972222222222229 19.62055555555556Q1.8813888888888899 19.62055555555556 2.0836111111111117 19.56277777777778ZM-3.5352777777777775 16.840000000000003H-2.293055555555555L-2.7480555555555553 15.720555555555558Q-2.805833333333333 15.590555555555557 -2.8852777777777776 15.352222222222224Z M4.517500000000001 14.760000000000002Q4.517500000000001 15.150000000000002 4.304444444444446 15.478611111111114Q4.09138888888889 15.807222222222224 3.7880555555555566 15.940833333333334Q3.4847222222222234 16.074444444444445 3.1886111111111117 16.074444444444445Q3.1019444444444453 16.074444444444445 3.022500000000001 16.067222222222224Q3.477500000000001 16.16111111111111 3.8530555555555566 16.630555555555556Q4.0263888888888895 16.840000000000003 4.243055555555556 17.16861111111111Q4.459722222222223 17.497222222222224 4.54638888888889 17.62Q4.9797222222222235 18.241111111111113 5.413055555555556 18.631111111111114Q6.337500000000001 19.46888888888889 7.7891666666666675 19.555555555555557V19.62777777777778Q7.391944444444445 19.909444444444446 6.792500000000001 20.032222222222224Q6.438611111111112 20.104444444444447 6.088333333333335 20.104444444444447Q5.738055555555556 20.104444444444447 5.348055555555556 20.003333333333337Q4.958055555555556 19.902222222222225 4.582500000000001 19.700000000000003Q4.206944444444446 19.49777777777778 3.820555555555557 19.115000000000002Q3.434166666666668 18.732222222222223 3.188611111111112 18.33138888888889Q2.9430555555555564 17.930555555555557 2.762500000000001 17.565833333333337Q2.5819444444444453 17.201111111111114 2.419444444444445 16.847222222222225Q2.256944444444445 16.493333333333336 2.220833333333334 16.41388888888889Q2.01138888888889 15.980555555555558 1.8452777777777785 15.930000000000001V15.85777777777778H1.9608333333333339Q2.4302777777777784 15.85777777777778 2.733611111111112 15.489444444444446Q2.9069444444444454 15.280000000000001 2.935833333333334 15.052500000000002Q2.964722222222223 14.825000000000003 2.964722222222223 14.760000000000002Q2.964722222222223 14.218333333333335 2.646944444444445 13.96916666666667Q2.3291666666666675 13.720000000000002 1.924722222222223 13.720000000000002H1.6069444444444452V17.87277777777778Q1.6069444444444452 18.060555555555556 1.7441666666666673 18.194166666666668Q1.8813888888888894 18.32777777777778 2.0691666666666673 18.32777777777778H2.155833333333334V18.400000000000002H-0.43694444444444386V18.32777777777778H-0.343055555555555Q-0.15527777777777718 18.32777777777778 -0.021666666666666057 18.19777777777778Q0.11194444444444507 18.06777777777778 0.11916666666666731 17.880000000000003V13.87166666666667Q0.11194444444444507 13.604444444444447 -0.11194444444444385 13.474444444444446Q-0.22027777777777718 13.416666666666668 -0.343055555555555 13.416666666666668H-0.4297222222222217V13.344444444444445H2.3869444444444454Q3.463055555555556 13.344444444444445 4.019166666666668 13.720000000000002Q4.517500000000001 14.059444444444447 4.517500000000001 14.760000000000002Z"/>
+    </g>
+  </g>
+</svg>
+    </button>
+    <img id="start-logo" src="assets/logo.png" alt="Artistry Site Plan for Hardscaping Experts" width="380" height="81">
+    <div class="start-btns">
+      <button type="button" class="big" id="go-new" data-sound="none">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11l5 5v11H4z"/><path d="M8 16l3-6 3 3 2-3"/><path d="M15 4v5h5"/></svg>
+        <span data-i18n="newPlan" data-i18n-fb="New Site Plan">New Site Plan</span>
+      </button>
+      <button type="button" class="big alt" id="go-folders" data-sound="none">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
+        <span data-i18n="folders" data-i18n-fb="Folders">Folders</span>
+      </button>
+      <button type="button" class="big alt" id="go-settings" data-sound="none">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.5 7.5 0 0 0 .06-.94 7.5 7.5 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54A.5.5 0 0 0 13.9 2h-3.8a.5.5 0 0 0-.49.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.48a.5.5 0 0 0 .12.64l2.03 1.58a7.5 7.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.920 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.05.24.25.42.49.42h3.8c.24 0 .45-.18.49-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+        <span data-i18n="settings" data-i18n-fb="Settings">Settings</span>
+      </button>
+    </div>
+    <p class="start-version" id="start-version">v1.0</p>
+  </div>
+
+  <div id="busy" class="hidden" role="status" aria-live="polite"><div class="spinner"></div><p id="busy-text">Working…</p></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="vendor/fontkit.umd.min.js"></script>
+  <script src="geom.js"></script>
+  <script src="scene.js"></script>
+  <script src="store.js"></script>
+  <script src="exporter.js"></script>
+  <script src="editor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

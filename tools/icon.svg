@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bg" cx="40%" cy="30%" r="85%"><stop offset="0" stop-color="#f4efe6"/><stop offset="1" stop-color="#d8cfbf"/></radialGradient>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#5a4a30" flood-opacity=".28"/></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+
+<g transform="translate(256 256) scale(1) translate(-256 -256)">
+  <g filter="url(#sh)">
+    <path d="M118 70 H338 L394 126 V430 a14 14 0 0 1 -14 14 H118 a14 14 0 0 1 -14 -14 V84 a14 14 0 0 1 14 -14 Z" fill="#fbf8f1"/>
+  </g>
+  <path d="M118 70 H338 V122 H104 V84 a14 14 0 0 1 14 -14 Z" fill="#355e3b"/>
+  <path d="M338 70 L394 126 H352 a14 14 0 0 1 -14 -14 Z" fill="#e4dccb"/>
+  <rect x="139" y="153" width="220" height="244" fill="#e8efe2"/>
+  <rect x="136" y="150" width="226" height="250" rx="3" fill="none" stroke="#5f6b63" stroke-width="4" stroke-dasharray="14 9"/>
+  <path d="M166 176 H306 V246 H262 V280 H166 Z" fill="#cfd4cc" stroke="#46524a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M184 228 H244 M244 228 V262 M244 228 L284 211" stroke="#46524a" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+  <path d="M212 280 H260 V316 Q260 346 296 356 L320 362 V400 H234 V360 Q212 350 212 328 Z" fill="rgba(214,40,40,.20)" stroke="#d62828" stroke-width="8" stroke-linejoin="round"/>
+  <g stroke="#d62828" stroke-width="4" stroke-linecap="round">
+    <line x1="340" y1="280" x2="340" y2="362"/><line x1="332" y1="280" x2="348" y2="280"/><line x1="332" y1="362" x2="348" y2="362"/>
+  </g>
+  <g transform="translate(332 180)"><path d="M0 -18 L9 10 L0 4 L-9 10 Z" fill="#355e3b"/></g>
+</g>
+</svg>
