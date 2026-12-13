@@ -234,6 +234,15 @@
         ctx.save(); var c = w2s({ x: h.cx, y: h.cy }); ctx.translate(c.x, c.y); ctx.rotate(h.rot || 0);
         ctx.strokeStyle = "#ffb300"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
         var hw = h.w * E.view.z / 2 + 4, hh = h.hh * E.view.z / 2 + 4; ctx.strokeRect(-hw, -hh, hw * 2, hh * 2); ctx.restore();
+        if (h.type === "setback" && E.tool === "select") {
+          var g = labelRotGrip(h);
+          ctx.beginPath(); ctx.moveTo(g.e.x, g.e.y); ctx.lineTo(g.p.x, g.p.y); ctx.strokeStyle = "#ffb300"; ctx.lineWidth = 2; ctx.setLineDash([]); ctx.stroke();
+          ctx.beginPath(); ctx.arc(g.p.x, g.p.y, 12, 0, Math.PI * 2); ctx.fillStyle = "#ffb300"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.strokeStyle = "#3b2a00"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.p.x, g.p.y, 5.5, -2.6, 1.6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(g.p.x + 0.5, g.p.y + 8.2); ctx.lineTo(g.p.x + 4.2, g.p.y + 5); ctx.lineTo(g.p.x + 0.8, g.p.y + 2.2); ctx.stroke();
+          var se = setbackEnd();
+          if (se) { dot(se.a, 5, "#111", "#fff", 2.5); dot(se.b, 9, "#ffb300", "#fff", 2.5); }
+        }
         if (h.type === "callout") {
           var chs = calloutHandles();
           if (chs) [chs.L, chs.R].forEach(function (g) {
@@ -267,11 +276,9 @@
     }
     if (d && (d.mode === "calibrate" || d.mode === "check" || d.mode === "setback" || d.mode === "callout")) {
       var c2 = d.mode === "calibrate" ? "#ffb300" : d.mode === "check" ? "#00e5ff" : "#111";
-      if (d.mode === "setback" && d.edge) { var e2 = d.edge; tempRingPath([e2.a, e2.b], [], false, "#ffb300", 6); }
       d.pts.forEach(function (p) { dot(p, 6, c2, "#fff", 2); });
       if (cur && d.pts.length === 1) {
         var from = d.pts[0];
-        if (d.mode === "setback" && d.edge) from = setbackFoot(d.edge, cur.p);
         screenLine(from, cur.p, c2, 2.5, [8, 5]);
         if (k && d.mode !== "callout") screenText(G.fmtLen(G.dist(from, cur.p) * k, units) + (d.mode === "setback" ? " setback" : ""), cur.p, d.mode === "check" ? "#80deea" : "#fff");
         else if (d.mode === "calibrate") screenText(t("calTapSecond"), cur.p);
@@ -343,6 +350,36 @@
     var st = S.calloutStyle(co);
     try { localStorage.setItem(CSTYLE_KEY, JSON.stringify({ ts: st.ts, tc: st.tc, bg: st.bg, al: st.al, w: st.w || 0 })); } catch (e) {}
   }
+  var SBSTYLE_KEY = "asp-setback-style";
+  function lastSetbackStyle() {
+    try {
+      var o = JSON.parse(localStorage.getItem(SBSTYLE_KEY) || "null"); if (!o || typeof o !== "object") return {};
+      var st = S.setbackStyle(o), out = {};
+      if (o.ts != null) out.ts = st.ts; if (o.tc) out.tc = st.tc; if (o.bg) out.bg = st.bg; if ("oc" in o) out.oc = st.oc;
+      return out;
+    } catch (e) { return {}; }
+  }
+  function rememberSetbackStyle(sb) {
+    var st = S.setbackStyle(sb);
+    try { localStorage.setItem(SBSTYLE_KEY, JSON.stringify({ ts: st.ts, tc: st.tc, bg: st.bg, oc: st.oc })); } catch (e) {}
+  }
+  // the free end of a setback goes exactly where he points (no snapping, so it never gets pulled off his aim); Angle lock / Shift gives 45-degree steps
+  function setbackEndPoint(w, anchor) {
+    var pt = { x: w.x, y: w.y };
+    if (E.angleLock || E.shiftDown) pt = G.angleLock(anchor, w, 0, Math.PI / 4);
+    return { p: pt, snap: null };
+  }
+  function setbackById(id) { return E.plan.setbacks.filter(function (x) { return x.id === id; })[0] || null; }
+  // selected setback: the end point (drag to aim) and the rotate grip above its label
+  function setbackEnd() {
+    if (!E || E.tool !== "select" || !E.sel || !E.sel.hit || E.sel.hit.type !== "setback") return null;
+    var sb = setbackById(E.sel.hit.id); return sb ? { sb: sb, a: sb.a, b: sb.b } : null;
+  }
+  function labelRotGrip(h) {
+    var c = w2s({ x: h.cx, y: h.cy }), a = h.rot || 0, d = h.hh * E.view.z / 2 + 4, R = d + 30;
+    return { c: c, e: { x: c.x + Math.sin(a) * d, y: c.y - Math.cos(a) * d }, p: { x: c.x + Math.sin(a) * R, y: c.y - Math.cos(a) * R } };
+  }
+  function selectedSetbackHit() { return E && E.tool === "select" && E.sel && E.sel.hit && E.sel.hit.type === "setback" ? findHit(E.sel.hit) : null; }
   function calloutById(id) { return E.plan.callouts.filter(function (x) { return x.id === id; })[0] || null; }
   // the two round grips on the sides of the selected callout (world coordinates)
   function calloutHandles() {
@@ -538,13 +575,9 @@
       opts.lockFrom = d.pts[d.pts.length - 1]; opts.lockBase = d.pts.length >= 2 ? lastSegAngle(d.pts) : 0;
       if (d.pendingMid) opts.lockFrom = null;
     }
-    if (d && d.mode === "setback" && d.pts.length) return { p: { x: w.x, y: w.y }, snap: null };
+    if (d && d.mode === "setback" && d.pts.length) return setbackEndPoint(w, d.pts[0]);
     if (d && d.mode === "callout") return { p: { x: w.x, y: w.y }, snap: null };
     return snapPoint(w, opts);
-  }
-  function setbackFoot(edge, p) {
-    if (edge.arc) { var r = refRing(edge.ref); if (r) return G.closestOnSeg(r, edge.ref.i, p).p; }
-    return G.perpFoot(p, edge.a, edge.b).p;
   }
   function addDraftPoint(c) {
     var d = E.draw;
@@ -676,14 +709,15 @@
       if (!d.pts.length) {
         var sg = hitSegment(raw);
         if (sg) {
-          var r3 = refRing({ s: sg.s, h: sg.h, i: sg.i }), ends = G.segEnds(r3, sg.i), isArc = !!G.segArc(r3, sg.i);
-          d.edge = { a: ends[0], b: ends[1], arc: isArc, ref: { s: sg.s, h: sg.h, i: sg.i } };
-          d.pts.push(sg.p);
+          // pin to the exact point he tapped; a tap close to a corner snaps onto that corner
+          var r3 = refRing({ s: sg.s, h: sg.h, i: sg.i }), ends = G.segEnds(r3, sg.i), anchor0 = sg.p, near = tol() / E.view.z;
+          ends.forEach(function (q) { if (G.dist(q, raw) < near && G.dist(q, raw) <= G.dist(anchor0, raw) + near) anchor0 = { x: q.x, y: q.y }; });
+          d.pts.push({ x: anchor0.x, y: anchor0.y });
         } else { cb.toast && cb.toast(t("setNeedEdge"), true); return; }
       } else {
-        var foot = setbackFoot(d.edge, c.p);
-        if (G.dist(foot, c.p) * E.view.z < 4) return;
-        var sb = { id: uid(), a: foot, b: c.p, override: "", lo: null };
+        var anchor = d.pts[0];
+        if (G.dist(anchor, c.p) * E.view.z < 4) return;
+        var sb = Object.assign({ id: uid(), a: { x: anchor.x, y: anchor.y }, b: { x: c.p.x, y: c.p.y }, override: "", lo: null }, lastSetbackStyle());
         E.plan.setbacks.push(sb); E.draw = { mode: "setback", pts: [], arcs: [] }; commit();
         selectHit({ type: "setback", id: sb.id });
       }
@@ -805,8 +839,22 @@
       } else if (h.type === "setback") {
         var sb = E.plan.setbacks.filter(function (x) { return x.id === h.id; })[0]; if (!sb) { E.sel = null; return renderPanel(); }
         title.textContent = t("tSetback");
+        var sst = S.setbackStyle(sb), HEXC = [["#111111", "cc_black"], ["#ffffff", "cc_white"], ["#d62828", "cc_red"], ["#1e6fd9", "cc_blue"], ["#2e7d32", "cc_green"]];
         html += '<p class="pm">' + esc(t("measured")) + ": " + esc(G.fmtLen(S.setbackFeet(E.plan, sb), units)) + "</p>";
+        html += '<p class="hint">' + esc(t("sbEndHint")) + "</p>";
         html += '<label class="lbl second">' + esc(t("typeValue")) + '</label><input class="field" data-p="override" placeholder="' + esc(t("typeValuePh")) + '" value="' + esc(sb.override || "") + '">';
+        html += '<label class="lbl second">' + esc(t("sbRotate")) + ' <span id="srot-val">' + Math.round(sst.rot) + '°</span></label><div class="row tight stepper"><input type="range" min="-180" max="180" step="1" data-p="srot" value="' + Math.round(sst.rot) + '" aria-label="' + esc(t("sbRotate")) + '"><button type="button" class="ghost small" data-a="sb-rot-reset"' + (sst.rot ? "" : " disabled") + ">" + esc(t("sbResetAngle")) + "</button></div>";
+        html += '<p class="hint">' + esc(t("sbRotHint")) + "</p>";
+        html += '<label class="lbl second">' + esc(t("pcSize")) + ' <span id="sts-val">' + Math.round(sst.ts * 100) + '%</span></label><div class="row tight stepper"><button type="button" class="ghost small step" data-a="sts-dec" aria-label="' + esc(t("pcSmaller")) + '">A−</button><input type="range" min="0.5" max="3" step="0.1" data-p="sts" value="' + sst.ts + '" aria-label="' + esc(t("pcSize")) + '"><button type="button" class="ghost small step" data-a="sts-inc" aria-label="' + esc(t("pcBigger")) + '">A+</button></div>';
+        html += '<label class="lbl second">' + esc(t("pcColor")) + '</label><div class="chips">' + HEXC.map(function (c) {
+          return '<button type="button" class="chip' + (sst.tc.toLowerCase() === c[0] ? " on" : "") + '" data-tc="' + c[0] + '" style="--c:' + c[0] + '" aria-label="' + esc(t(c[1])) + '" title="' + esc(t(c[1])) + '"></button>';
+        }).join("") + "</div>";
+        html += '<label class="lbl second">' + esc(t("pcBox")) + '</label><div class="seg">' + [["white", "pcWhite"], ["dark", "pcDark"], ["clear", "pcClear"]].map(function (o) {
+          return '<button type="button" class="segb' + (sst.bg === o[0] ? " on" : "") + '" data-bg="' + o[0] + '">' + esc(t(o[1])) + "</button>";
+        }).join("") + "</div>";
+        html += '<label class="lbl second">' + esc(t("sbOutline")) + '</label><div class="chips"><button type="button" class="chip none' + (!sst.oc ? " on" : "") + '" data-oc="" aria-label="' + esc(t("sbNoOutline")) + '" title="' + esc(t("sbNoOutline")) + '"></button>' + HEXC.map(function (c) {
+          return '<button type="button" class="chip' + (sst.oc.toLowerCase() === c[0] ? " on" : "") + '" data-oc="' + c[0] + '" style="--c:' + c[0] + '" aria-label="' + esc(t(c[1])) + '" title="' + esc(t(c[1])) + '"></button>';
+        }).join("") + "</div>";
         html += '<p class="hint">' + esc(t("setbackHint")) + '</p><p class="hint">' + esc(t("sbLabelHint")) + '</p><div class="row tight"><button type="button" class="ghost small" data-a="reset-sblabel"' + (sb.lo && (sb.lo.dx || sb.lo.dy) ? "" : " disabled") + ">" + esc(t("sbResetLabel")) + '</button><button type="button" class="ghost small danger" data-a="del-hit">' + esc(t("delete")) + "</button></div>";
       } else if (h.type === "agg") {
         var ag = E.plan.aggs.filter(function (x) { return x.id === h.id; })[0]; if (!ag) { E.sel = null; return renderPanel(); }
@@ -841,6 +889,8 @@
     else if (s.hit && p === "ctext") { var co = E.plan.callouts.filter(function (x) { return x.id === s.hit.id; })[0]; if (co) { co.text = el.value; co.auto = false; } }
     else if (s.hit && p === "cw") { var cow = calloutById(s.hit.id); if (cow) { cow.w = parseFloat(el.value); rememberCalloutStyle(cow); } }
     else if (s.hit && p === "cts") { var cots = calloutById(s.hit.id); if (cots) { cots.ts = parseFloat(el.value); rememberCalloutStyle(cots); var cv2 = $("cts-val"); if (cv2) cv2.textContent = Math.round(cots.ts * 100) + "%"; } }
+    else if (s.hit && p === "srot") { var sbr = setbackById(s.hit.id); if (sbr) { sbr.rot = parseFloat(el.value); var sv = $("srot-val"); if (sv) sv.textContent = Math.round(sbr.rot) + "°"; } }
+    else if (s.hit && p === "sts") { var sbt = setbackById(s.hit.id); if (sbt) { sbt.ts = parseFloat(el.value); rememberSetbackStyle(sbt); var tv = $("sts-val"); if (tv) tv.textContent = Math.round(sbt.ts * 100) + "%"; } }
     else if (s.hit && p === "override") { var sb = E.plan.setbacks.filter(function (x) { return x.id === s.hit.id; })[0]; if (sb) sb.override = el.value; }
     else if (s.hit && p === "aggname") { var ag = E.plan.aggs.filter(function (x) { return x.id === s.hit.id; })[0]; if (ag) ag.name = el.value; }
     else if (p === "rot") { E.plan.north.rot = parseFloat(el.value); var rv = $("rot-val"); if (rv) rv.textContent = el.value + "°"; }
@@ -848,7 +898,21 @@
     clearTimeout(E.inputTimer); E.inputTimer = setTimeout(function () { commit(); }, 500);
   }
   function onPanelClick(e) {
-    var b = e.target.closest("[data-a],[data-color],[data-tc],[data-bg],[data-al]"); if (!b || !E || !E.sel) return;
+    var b = e.target.closest("[data-a],[data-color],[data-tc],[data-bg],[data-al],[data-oc]"); if (!b || !E || !E.sel) return;
+    if (E.sel.hit && E.sel.hit.type === "setback" && (b.hasAttribute("data-tc") || b.hasAttribute("data-bg") || b.hasAttribute("data-oc"))) {
+      var sbx = setbackById(E.sel.hit.id); if (!sbx) return;
+      var sc0 = S.setbackStyle(sbx);
+      if (b.hasAttribute("data-tc")) {
+        sbx.tc = b.getAttribute("data-tc");
+        if (sbx.tc === "#ffffff" && sc0.bg === "white") sbx.bg = "dark"; else if (sbx.tc === "#111111" && sc0.bg === "dark") sbx.bg = "white";
+      }
+      if (b.hasAttribute("data-bg")) {
+        sbx.bg = b.getAttribute("data-bg");
+        if (sbx.bg === "dark" && sc0.tc === "#111111") sbx.tc = "#ffffff"; else if (sbx.bg === "white" && sc0.tc === "#ffffff") sbx.tc = "#111111";
+      }
+      if (b.hasAttribute("data-oc")) sbx.oc = b.getAttribute("data-oc");
+      rememberSetbackStyle(sbx); commit(); renderPanel(); requestDraw(); return;
+    }
     if (E.sel.hit && E.sel.hit.type === "callout" && (b.hasAttribute("data-tc") || b.hasAttribute("data-bg") || b.hasAttribute("data-al"))) {
       var cc = calloutById(E.sel.hit.id); if (!cc) return;
       var cur = S.calloutStyle(cc);
@@ -873,6 +937,8 @@
     else if (a === "callout-reset") { var co = E.plan.callouts.filter(function (x) { return x.id === s.hit.id; })[0]; if (co) { co.text = shapeCalloutText(shapeById(co.shapeId)); co.auto = true; commit(); renderPanel(); } }
     else if (a === "cw-auto") { var cw0 = calloutById(s.hit.id); if (cw0) { cw0.w = 0; rememberCalloutStyle(cw0); commit(); renderPanel(); } }
     else if (a === "cts-dec" || a === "cts-inc") { var cs0 = calloutById(s.hit.id); if (cs0) { var v0 = S.calloutStyle(cs0).ts + (a === "cts-inc" ? 0.1 : -0.1); cs0.ts = Math.max(0.5, Math.min(3, Math.round(v0 * 10) / 10)); rememberCalloutStyle(cs0); commit(); renderPanel(); } }
+    else if (a === "sb-rot-reset") { var sbq = setbackById(s.hit.id); if (sbq) { sbq.rot = 0; commit(); renderPanel(); } }
+    else if (a === "sts-dec" || a === "sts-inc") { var sbz = setbackById(s.hit.id); if (sbz) { var vz = S.setbackStyle(sbz).ts + (a === "sts-inc" ? 0.1 : -0.1); sbz.ts = Math.max(0.5, Math.min(3, Math.round(vz * 10) / 10)); rememberSetbackStyle(sbz); commit(); renderPanel(); } }
     else if (a === "reset-sblabel") { var sb0 = E.plan.setbacks.filter(function (x) { return x.id === s.hit.id; })[0]; if (sb0) { sb0.lo = null; commit(); renderPanel(); } }
     else if (a === "hide-north") { E.plan.north.show = false; E.sel = null; commit(); renderPanel(); }
     else if (a === "hide-box") { E.plan[s.hit.type].show = false; E.sel = null; commit(); renderPanel(); }
@@ -905,6 +971,13 @@
     if (E.tool === "select") {
       var rh = E.sel && E.sel.hit && E.sel.hit.type === "north" ? northHandle() : null;
       if (rh && G.dist(rh, w) * E.view.z < tol() + 4) { press.mode = "rotate"; return; }
+      var sbh = selectedSetbackHit();
+      if (sbh) {
+        var gg = labelRotGrip(sbh);
+        if (Math.hypot(gg.p.x - p.x, gg.p.y - p.y) < tol() + 6) { press.mode = "lrot"; press.sb = setbackById(sbh.id); E.dragging = true; return; }
+        var se2 = setbackEnd();
+        if (se2 && G.dist(se2.b, w) * E.view.z < tol() + 4) { press.mode = "sbend"; press.sb = se2.sb; press.orig = { x: se2.sb.b.x, y: se2.sb.b.y }; E.dragging = true; if (press.kind !== "mouse") showLoupe(p); return; }
+      }
       var ch = hitCalloutHandle(w);
       if (ch) { press.mode = "cwidth"; press.co = calloutById(ch.h.id); press.side = ch.g.side; press.fixedX = ch.h.cx - ch.g.side * ch.h.w / 2; press.U = ch.h.U; E.dragging = true; if (press.kind !== "mouse") showLoupe(p); return; }
       var v = hitVertex(w);
@@ -968,6 +1041,25 @@
       case "label":
         if (press.moved) moveLabel(press.hit, press.start, (p.x - press.sx) / E.view.z, (p.y - press.sy) / E.view.z);
         break;
+      case "lrot":
+        if (press.sb) {
+          var lh = findHit({ type: "setback", id: press.sb.id });
+          if (lh) {
+            var tot = Math.atan2(w.y - lh.cy, w.x - lh.cx) + Math.PI / 2, off = (tot - lh.base) * 180 / Math.PI;
+            off = ((off % 360) + 540) % 360 - 180;
+            if (E.shiftDown || E.angleLock) off = Math.round(off / 15) * 15; else if (Math.abs(off) < 3) off = 0;
+            press.sb.rot = Math.round(off * 10) / 10; press.changed = true; requestDraw();
+          }
+        }
+        break;
+      case "sbend":
+        if (press.sb) {
+          var ce = setbackEndPoint(w, press.sb.a);
+          if (G.dist(press.sb.a, ce.p) * E.view.z >= 4) { press.sb.b = { x: ce.p.x, y: ce.p.y }; press.changed = true; E.cursor = ce; }
+          if (press.kind !== "mouse") showLoupe(p);
+          requestDraw();
+        }
+        break;
       case "cwidth":
         if (press.co) {
           var nw = Math.max(press.U * 8, Math.min(press.U * 100, press.side * (w.x - press.fixedX)));
@@ -1002,6 +1094,8 @@
         else { insertVertex(pr.m); commit(); renderPanel(); }
         break;
       case "label": if (pr.moved) commit(); if (pr.hit && pr.hit.type === "setback") renderPanel(); break;
+      case "lrot": if (pr.changed && pr.sb) { commit(); } renderPanel(); break;
+      case "sbend": E.cursor = null; if (pr.changed && pr.sb) commit(); renderPanel(); break;
       case "cwidth": if (pr.changed && pr.co) { rememberCalloutStyle(pr.co); commit(); } renderPanel(); break;
       case "rotate": commit(); renderPanel(); break;
       case "shape": if (!pr.moved) selectShape(pr.s); break;
@@ -1015,7 +1109,7 @@
     }
     requestDraw();
   }
-  function cancelPress() { if (press && press.mode === "vertex") { var sh = shapeById(press.v.s); if (sh) { var r = press.v.ring >= 0 ? sh.holes[press.v.ring] : sh.ring; r.pts[press.v.i] = press.orig; } } press = null; hideLoupe(); E.cursor = null; E.dragging = false; requestDraw(); }
+  function cancelPress() { if (press && press.mode === "sbend" && press.sb && press.orig) press.sb.b = press.orig; if (press && press.mode === "vertex") { var sh = shapeById(press.v.s); if (sh) { var r = press.v.ring >= 0 ? sh.holes[press.v.ring] : sh.ring; r.pts[press.v.i] = press.orig; } } press = null; hideLoupe(); E.cursor = null; E.dragging = false; requestDraw(); }
   function neighbor(r, i) { if (!(E.angleLock || E.shiftDown)) return null; var n = r.pts.length; if (i > 0) return r.pts[i - 1]; return r.closed ? r.pts[n - 1] : (n > 1 ? r.pts[1] : null); }
   function dropAggsLabelsOnly() {}
   function getPt(v) { var sh = shapeById(v.s); var r = v.ring >= 0 ? sh.holes[v.ring] : sh.ring; return r.pts[v.i]; }
@@ -1125,6 +1219,7 @@
     window.addEventListener("blur", function () { if (E) { E.shiftDown = false; E.spaceDown = false; } });
     if ("ResizeObserver" in window) new ResizeObserver(function () { if (E) resize(); }).observe(stage);
     else window.addEventListener("resize", function () { if (E) resize(); });
+    if (window.ResizeObserver) { var tbObs = new ResizeObserver(function () { var eb = document.querySelector(".ed-body"); if (eb) eb.style.setProperty("--tb-h", $("toolbar").offsetHeight + "px"); }); tbObs.observe($("toolbar")); }
     $("toolbar").addEventListener("click", function (e) {
       var b = e.target.closest("[data-tool]"); if (b) { cb.click && cb.click(); setTool(b.dataset.tool); return; }
       var tg = e.target.closest(".tool"); if (!tg) return;

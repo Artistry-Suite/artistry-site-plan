@@ -108,7 +108,7 @@
         var f = p.bold ? bold : reg, tw = f.widthOfTextAtSize(p.s, p.size);
         if (p.bg) {
           var cs = bgCorners(p, tw), bd = "M" + cs.map(function (q) { return n(q.x) + " " + n(q.y); }).join(" L") + " Z";
-          page.drawSvgPath(bd, { x: 0, y: H, color: col(p.bg.fill), opacity: p.bg.fo != null ? p.bg.fo : 1, borderWidth: 0 });
+          if (p.bg.fo !== 0) page.drawSvgPath(bd, { x: 0, y: H, color: col(p.bg.fill), opacity: p.bg.fo != null ? p.bg.fo : 1, borderWidth: 0 });
           if (p.bg.stroke) page.drawSvgPath(bd, { x: 0, y: H, borderColor: col(p.bg.stroke), borderWidth: p.bg.sw || 1 });
         }
         var tl = textLayout(p, tw);

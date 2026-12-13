@@ -105,6 +105,19 @@
     };
   }
 
+  // setback label look: older plans have none of these fields and get the defaults (same look as v1.1)
+  var SETBACK_DEFAULT = { ts: 1, tc: INK, bg: "white", oc: "", rot: 0 };
+  function setbackStyle(sb) {
+    var ts = Number(sb && sb.ts), rot = Number(sb && sb.rot);
+    return {
+      ts: isFinite(ts) && ts > 0 ? Math.max(0.5, Math.min(4, ts)) : 1,
+      tc: sb && /^#[0-9a-f]{6}$/i.test(sb.tc || "") ? sb.tc : INK,
+      bg: sb && (sb.bg === "dark" || sb.bg === "clear") ? sb.bg : "white",
+      oc: sb && /^#[0-9a-f]{6}$/i.test(sb.oc || "") ? sb.oc : "",
+      rot: isFinite(rot) ? Math.max(-180, Math.min(180, rot)) : 0
+    };
+  }
+
   function build(plan, opts) {
     var measure = opts.measure, units = opts.units || "ftin";
     var U = unit(plan, opts.labelSize), k = ftPer(plan);
@@ -178,23 +191,27 @@
       var ah = U * 0.85;
       P.push({ t: "line", x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: INK, w: U * 0.13 });
       P.push(arrowHead(a, b, ah, INK)); P.push(arrowHead(b, a, ah, INK));
-      var ang = Math.atan2(b.y - a.y, b.x - a.x), rot = readableAngle(ang), nm = normalAt(ang, 1);
+      var ang = Math.atan2(b.y - a.y, b.x - a.x), base = readableAngle(ang), nm = normalAt(ang, 1);
+      var ss = setbackStyle(sb), rot = base + ss.rot * Math.PI / 180;
       if (nm.y > 0) nm = { x: -nm.x, y: -nm.y };
       var lo = sb.lo || { dx: 0, dy: 0 };
-      var size = U * 0.9, x = (a.x + b.x) / 2 + nm.x * U * 0.95 + lo.dx, y = (a.y + b.y) / 2 + nm.y * U * 0.95 + lo.dy;
+      var size = U * 0.9 * ss.ts, off = U * 0.95 + (size - U * 0.9) * 0.6, pd = ss.oc ? U * 0.22 : U * 0.15;
+      var x = (a.x + b.x) / 2 + nm.x * off + lo.dx, y = (a.y + b.y) / 2 + nm.y * off + lo.dy;
       var txt = setbackText(plan, sb, units), tw = measure(txt, size, true);
       // label moved away from its default spot: thin leader line from the label back to the middle of the dimension arrows
       if (Math.hypot(lo.dx, lo.dy) > U * 1.6) {
         var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, cr = Math.cos(-rot), sr = Math.sin(-rot);
         var lx = (mx - x) * cr - (my - y) * sr, ly = (mx - x) * sr + (my - y) * cr;
-        var ep = boxEdgePoint(0, 0, tw / 2 + U * 0.15, size * 0.62, lx, ly);
+        var ep = boxEdgePoint(0, 0, tw / 2 + pd, size * 0.62, lx, ly);
         var er = Math.cos(rot), es = Math.sin(rot), ex = x + ep.x * er - ep.y * es, ey = y + ep.x * es + ep.y * er;
         P.push({ t: "line", x1: ex, y1: ey, x2: mx, y2: my, stroke: INK, w: U * 0.07 });
         var dd = U * 0.34;
         P.push({ t: "rect", x: mx - dd / 2, y: my - dd / 2, w: dd, h: dd, fill: INK, fo: 1, rad: dd / 2 });
       }
-      P.push({ t: "text", x: x, y: y, s: txt, size: size, color: INK, bold: true, rot: rot, align: "center", bg: { fill: "#ffffff", fo: 0.85, pad: U * 0.15 } });
-      hits.push({ type: "setback", id: sb.id, cx: x, cy: y, w: tw + U * 0.4, hh: size * 1.4, rot: rot, z: 2 });
+      var sbg = ss.bg === "dark" ? { fill: "#111111", fo: 0.94, pad: pd } : ss.bg === "clear" ? { fill: "#ffffff", fo: 0, pad: pd } : { fill: "#ffffff", fo: 0.85, pad: pd };
+      if (ss.oc) { sbg.stroke = ss.oc; sbg.sw = U * 0.1; }
+      P.push({ t: "text", x: x, y: y, s: txt, size: size, color: ss.tc, bold: true, rot: rot, align: "center", bg: sbg });
+      hits.push({ type: "setback", id: sb.id, cx: x, cy: y, w: tw + pd * 2 + U * 0.1, hh: size * 1.4, rot: rot, base: base, z: 2 });
     });
 
     // ---- callouts ----
@@ -347,7 +364,7 @@
     return s.charAt(0).toUpperCase() + s.slice(1) + ".";
   }
 
-  var api = { calloutStyle: calloutStyle, CALLOUT_COLORS: CALLOUT_COLORS, CALLOUT_DEFAULT: CALLOUT_DEFAULT, build: build, unit: unit, ftPer: ftPer, totals: totals, aggTotal: aggTotal, setbackFeet: setbackFeet, setbackText: setbackText, sentence: sentence, ringCmds: ringCmds, hexToRgb: hexToRgb, AGG_COLOR: AGG_COLOR, BRAND: BRAND };
+  var api = { setbackStyle: setbackStyle, SETBACK_DEFAULT: SETBACK_DEFAULT, calloutStyle: calloutStyle, CALLOUT_COLORS: CALLOUT_COLORS, CALLOUT_DEFAULT: CALLOUT_DEFAULT, build: build, unit: unit, ftPer: ftPer, totals: totals, aggTotal: aggTotal, setbackFeet: setbackFeet, setbackText: setbackText, sentence: sentence, ringCmds: ringCmds, hexToRgb: hexToRgb, AGG_COLOR: AGG_COLOR, BRAND: BRAND };
   root.SPScene = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof self !== "undefined" ? self : this);
