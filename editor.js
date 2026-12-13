@@ -234,6 +234,14 @@
         ctx.save(); var c = w2s({ x: h.cx, y: h.cy }); ctx.translate(c.x, c.y); ctx.rotate(h.rot || 0);
         ctx.strokeStyle = "#ffb300"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
         var hw = h.w * E.view.z / 2 + 4, hh = h.hh * E.view.z / 2 + 4; ctx.strokeRect(-hw, -hh, hw * 2, hh * 2); ctx.restore();
+        if (h.type === "callout") {
+          var chs = calloutHandles();
+          if (chs) [chs.L, chs.R].forEach(function (g) {
+            var q = w2s(g); ctx.beginPath(); ctx.arc(q.x, q.y, 11, 0, Math.PI * 2); ctx.fillStyle = "#ffb300"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.strokeStyle = "#3b2a00"; ctx.lineWidth = 2; ctx.beginPath();
+            ctx.moveTo(q.x - 3, q.y - 4.5); ctx.lineTo(q.x - 3, q.y + 4.5); ctx.moveTo(q.x + 3, q.y - 4.5); ctx.lineTo(q.x + 3, q.y + 4.5); ctx.stroke();
+          });
+        }
         if (h.type === "north") { var rh = northHandle(); if (rh) { screenLine({ x: h.x0, y: h.y0 }, rh, "#ffb300", 2, [4, 3]); dot(rh, 9, "#ffb300", "#fff", 2); } }
       }
     }
@@ -320,6 +328,33 @@
       else if (x.id === h.id) return x;
     }
     return null;
+  }
+  /* ---------- callout look (width / text size / color) ---------- */
+  var CSTYLE_KEY = "asp-callout-style";
+  function lastCalloutStyle() {
+    try {
+      var o = JSON.parse(localStorage.getItem(CSTYLE_KEY) || "null"); if (!o || typeof o !== "object") return {};
+      var st = S.calloutStyle(o), out = {};
+      if (o.ts != null) out.ts = st.ts; if (o.tc) out.tc = st.tc; if (o.bg) out.bg = st.bg; if (o.al) out.al = st.al; if (o.w) out.w = st.w;
+      return out;
+    } catch (e) { return {}; }
+  }
+  function rememberCalloutStyle(co) {
+    var st = S.calloutStyle(co);
+    try { localStorage.setItem(CSTYLE_KEY, JSON.stringify({ ts: st.ts, tc: st.tc, bg: st.bg, al: st.al, w: st.w || 0 })); } catch (e) {}
+  }
+  function calloutById(id) { return E.plan.callouts.filter(function (x) { return x.id === id; })[0] || null; }
+  // the two round grips on the sides of the selected callout (world coordinates)
+  function calloutHandles() {
+    if (!E || E.tool !== "select" || !E.sel || !E.sel.hit || E.sel.hit.type !== "callout") return null;
+    var h = findHit(E.sel.hit); if (!h) return null;
+    return { h: h, L: { side: -1, x: h.cx - h.w / 2, y: h.cy }, R: { side: 1, x: h.cx + h.w / 2, y: h.cy } };
+  }
+  function hitCalloutHandle(w) {
+    var hs = calloutHandles(); if (!hs) return null;
+    var best = null, bd = (tol() + 6) / E.view.z;
+    [hs.L, hs.R].forEach(function (g) { var d = G.dist(g, w); if (d < bd) { bd = d; best = { g: g, h: hs.h }; } });
+    return best;
   }
   function northHandle() {
     var h = findHit({ type: "north" }); if (!h) return null;
@@ -424,7 +459,7 @@
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i], c = Math.cos(-(h.rot || 0)), s = Math.sin(-(h.rot || 0));
       var dx = w.x - h.cx, dy = w.y - h.cy, lx = dx * c - dy * s, ly = dx * s + dy * c;
-      var padW = 4 / E.view.z;
+      var padW = (E.pointerKind === "mouse" ? 4 : 12) / E.view.z;
       if (Math.abs(lx) <= h.w / 2 + padW && Math.abs(ly) <= h.hh / 2 + padW) return h;
     }
     return null;
@@ -658,7 +693,7 @@
         var anchor = d.pts[0], host = null;
         for (var i = E.plan.shapes.length - 1; i >= 0; i--) if (G.pointInShape(anchor, E.plan.shapes[i]) || (hitSegment(anchor) && hitSegment(anchor).s === E.plan.shapes[i].id)) { host = E.plan.shapes[i]; break; }
         if (!host && E.calloutFor) host = shapeById(E.calloutFor);
-        var co = { id: uid(), text: shapeCalloutText(host), anchor: anchor, pos: c.p, shapeId: host ? host.id : null };
+        var co = Object.assign({ id: uid(), text: shapeCalloutText(host), anchor: anchor, pos: c.p, shapeId: host ? host.id : null }, lastCalloutStyle());
         E.plan.callouts.push(co); E.draw = { mode: "callout", pts: [], arcs: [] }; E.calloutFor = null; commit();
         setToolKeepSel("select"); selectHit({ type: "callout", id: co.id });
       }
@@ -753,13 +788,26 @@
         var co = E.plan.callouts.filter(function (x) { return x.id === h.id; })[0]; if (!co) { E.sel = null; return renderPanel(); }
         title.textContent = t("tCallout");
         html += '<textarea class="field" rows="4" data-p="ctext">' + esc(co.text) + "</textarea>";
+        var cst = S.calloutStyle(co), chit = findHit(h), curU = chit && chit.U ? chit.U : 1, curW = cst.w || (chit ? chit.w / curU : 34);
+        html += '<label class="lbl second">' + esc(t("pcWidth")) + '</label><div class="row tight stepper"><input type="range" min="8" max="100" step="1" data-p="cw" value="' + Math.round(Math.max(8, Math.min(100, curW))) + '" aria-label="' + esc(t("pcWidth")) + '"><button type="button" class="ghost small" data-a="cw-auto">' + esc(t("pcAuto")) + "</button></div>";
+        html += '<p class="hint">' + esc(t("pcWidthHint")) + "</p>";
+        html += '<label class="lbl second">' + esc(t("pcSize")) + ' <span id="cts-val">' + Math.round(cst.ts * 100) + '%</span></label><div class="row tight stepper"><button type="button" class="ghost small step" data-a="cts-dec" aria-label="' + esc(t("pcSmaller")) + '">A−</button><input type="range" min="0.5" max="3" step="0.1" data-p="cts" value="' + cst.ts + '" aria-label="' + esc(t("pcSize")) + '"><button type="button" class="ghost small step" data-a="cts-inc" aria-label="' + esc(t("pcBigger")) + '">A+</button></div>';
+        html += '<label class="lbl second">' + esc(t("pcColor")) + '</label><div class="chips">' + [["#111111", "cc_black"], ["#ffffff", "cc_white"], ["#d62828", "cc_red"], ["#1e6fd9", "cc_blue"], ["#2e7d32", "cc_green"]].map(function (c) {
+          return '<button type="button" class="chip' + (cst.tc.toLowerCase() === c[0] ? " on" : "") + '" data-tc="' + c[0] + '" style="--c:' + c[0] + '" aria-label="' + esc(t(c[1])) + '" title="' + esc(t(c[1])) + '"></button>';
+        }).join("") + "</div>";
+        html += '<label class="lbl second">' + esc(t("pcBox")) + '</label><div class="seg">' + [["white", "pcWhite"], ["dark", "pcDark"], ["clear", "pcClear"]].map(function (o) {
+          return '<button type="button" class="segb' + (cst.bg === o[0] ? " on" : "") + '" data-bg="' + o[0] + '">' + esc(t(o[1])) + "</button>";
+        }).join("") + "</div>";
+        html += '<label class="lbl second">' + esc(t("pcAlign")) + '</label><div class="seg">' + [["center", "pcCenter"], ["left", "pcLeft"]].map(function (o) {
+          return '<button type="button" class="segb' + (cst.al === o[0] ? " on" : "") + '" data-al="' + o[0] + '">' + esc(t(o[1])) + "</button>";
+        }).join("") + "</div>";
         html += '<div class="row tight"><button type="button" class="ghost small" data-a="callout-reset">' + esc(t("rebuild")) + '</button><button type="button" class="ghost small danger" data-a="del-hit">' + esc(t("delete")) + "</button></div>";
       } else if (h.type === "setback") {
         var sb = E.plan.setbacks.filter(function (x) { return x.id === h.id; })[0]; if (!sb) { E.sel = null; return renderPanel(); }
         title.textContent = t("tSetback");
         html += '<p class="pm">' + esc(t("measured")) + ": " + esc(G.fmtLen(S.setbackFeet(E.plan, sb), units)) + "</p>";
         html += '<label class="lbl second">' + esc(t("typeValue")) + '</label><input class="field" data-p="override" placeholder="' + esc(t("typeValuePh")) + '" value="' + esc(sb.override || "") + '">';
-        html += '<p class="hint">' + esc(t("setbackHint")) + '</p><button type="button" class="ghost small danger" data-a="del-hit">' + esc(t("delete")) + "</button>";
+        html += '<p class="hint">' + esc(t("setbackHint")) + '</p><p class="hint">' + esc(t("sbLabelHint")) + '</p><div class="row tight"><button type="button" class="ghost small" data-a="reset-sblabel"' + (sb.lo && (sb.lo.dx || sb.lo.dy) ? "" : " disabled") + ">" + esc(t("sbResetLabel")) + '</button><button type="button" class="ghost small danger" data-a="del-hit">' + esc(t("delete")) + "</button></div>";
       } else if (h.type === "agg") {
         var ag = E.plan.aggs.filter(function (x) { return x.id === h.id; })[0]; if (!ag) { E.sel = null; return renderPanel(); }
         title.textContent = t("tAggregate");
@@ -791,6 +839,8 @@
     else if (sh && p === "job") { sh.job = el.value; }
     else if (sh && p === "callout") { sh.callout = el.value; E.plan.callouts.forEach(function (c) { if (c.shapeId === sh.id && c.auto !== false) c.text = shapeCalloutText(sh); }); }
     else if (s.hit && p === "ctext") { var co = E.plan.callouts.filter(function (x) { return x.id === s.hit.id; })[0]; if (co) { co.text = el.value; co.auto = false; } }
+    else if (s.hit && p === "cw") { var cow = calloutById(s.hit.id); if (cow) { cow.w = parseFloat(el.value); rememberCalloutStyle(cow); } }
+    else if (s.hit && p === "cts") { var cots = calloutById(s.hit.id); if (cots) { cots.ts = parseFloat(el.value); rememberCalloutStyle(cots); var cv2 = $("cts-val"); if (cv2) cv2.textContent = Math.round(cots.ts * 100) + "%"; } }
     else if (s.hit && p === "override") { var sb = E.plan.setbacks.filter(function (x) { return x.id === s.hit.id; })[0]; if (sb) sb.override = el.value; }
     else if (s.hit && p === "aggname") { var ag = E.plan.aggs.filter(function (x) { return x.id === s.hit.id; })[0]; if (ag) ag.name = el.value; }
     else if (p === "rot") { E.plan.north.rot = parseFloat(el.value); var rv = $("rot-val"); if (rv) rv.textContent = el.value + "°"; }
@@ -798,7 +848,21 @@
     clearTimeout(E.inputTimer); E.inputTimer = setTimeout(function () { commit(); }, 500);
   }
   function onPanelClick(e) {
-    var b = e.target.closest("[data-a],[data-color]"); if (!b || !E || !E.sel) return;
+    var b = e.target.closest("[data-a],[data-color],[data-tc],[data-bg],[data-al]"); if (!b || !E || !E.sel) return;
+    if (E.sel.hit && E.sel.hit.type === "callout" && (b.hasAttribute("data-tc") || b.hasAttribute("data-bg") || b.hasAttribute("data-al"))) {
+      var cc = calloutById(E.sel.hit.id); if (!cc) return;
+      var cur = S.calloutStyle(cc);
+      if (b.hasAttribute("data-tc")) {
+        cc.tc = b.getAttribute("data-tc");
+        if (cc.tc === "#ffffff" && cur.bg === "white") cc.bg = "dark"; else if (cc.tc === "#111111" && cur.bg === "dark") cc.bg = "white";
+      }
+      if (b.hasAttribute("data-bg")) {
+        cc.bg = b.getAttribute("data-bg");
+        if (cc.bg === "dark" && cur.tc === "#111111") cc.tc = "#ffffff"; else if (cc.bg === "white" && cur.tc === "#ffffff") cc.tc = "#111111";
+      }
+      if (b.hasAttribute("data-al")) cc.al = b.getAttribute("data-al");
+      rememberCalloutStyle(cc); commit(); renderPanel(); requestDraw(); return;
+    }
     var s = E.sel, sh = s.shapeId ? shapeById(s.shapeId) : null, a = b.getAttribute("data-a");
     if (b.hasAttribute("data-color") && sh) { sh.color = b.getAttribute("data-color"); commit(); renderPanel(); return; }
     if (a === "del-shape" && sh) { E.plan.shapes = E.plan.shapes.filter(function (x) { return x.id !== sh.id; }); dropAggsFor(sh.id); E.sel = null; commit(); renderPanel(); }
@@ -807,6 +871,9 @@
     else if (a === "place-callout" && sh) { E.calloutFor = sh.id; setTool("callout"); }
     else if (a === "del-hit") { removeHit(s.hit); commit(); }
     else if (a === "callout-reset") { var co = E.plan.callouts.filter(function (x) { return x.id === s.hit.id; })[0]; if (co) { co.text = shapeCalloutText(shapeById(co.shapeId)); co.auto = true; commit(); renderPanel(); } }
+    else if (a === "cw-auto") { var cw0 = calloutById(s.hit.id); if (cw0) { cw0.w = 0; rememberCalloutStyle(cw0); commit(); renderPanel(); } }
+    else if (a === "cts-dec" || a === "cts-inc") { var cs0 = calloutById(s.hit.id); if (cs0) { var v0 = S.calloutStyle(cs0).ts + (a === "cts-inc" ? 0.1 : -0.1); cs0.ts = Math.max(0.5, Math.min(3, Math.round(v0 * 10) / 10)); rememberCalloutStyle(cs0); commit(); renderPanel(); } }
+    else if (a === "reset-sblabel") { var sb0 = E.plan.setbacks.filter(function (x) { return x.id === s.hit.id; })[0]; if (sb0) { sb0.lo = null; commit(); renderPanel(); } }
     else if (a === "hide-north") { E.plan.north.show = false; E.sel = null; commit(); renderPanel(); }
     else if (a === "hide-box") { E.plan[s.hit.type].show = false; E.sel = null; commit(); renderPanel(); }
     else if (a === "reset-pos") { E.plan[s.hit.type].x = null; E.plan[s.hit.type].y = null; commit(); }
@@ -838,6 +905,8 @@
     if (E.tool === "select") {
       var rh = E.sel && E.sel.hit && E.sel.hit.type === "north" ? northHandle() : null;
       if (rh && G.dist(rh, w) * E.view.z < tol() + 4) { press.mode = "rotate"; return; }
+      var ch = hitCalloutHandle(w);
+      if (ch) { press.mode = "cwidth"; press.co = calloutById(ch.h.id); press.side = ch.g.side; press.fixedX = ch.h.cx - ch.g.side * ch.h.w / 2; press.U = ch.h.U; E.dragging = true; if (press.kind !== "mouse") showLoupe(p); return; }
       var v = hitVertex(w);
       if (v) { press.mode = "vertex"; press.v = v; press.orig = clone(getPt(v)); selectShape(v.s, { ring: v.ring, i: v.i }); if (press.kind !== "mouse") showLoupe(p); E.dragging = true; return; }
       var m = hitMidHandle(w);
@@ -899,6 +968,14 @@
       case "label":
         if (press.moved) moveLabel(press.hit, press.start, (p.x - press.sx) / E.view.z, (p.y - press.sy) / E.view.z);
         break;
+      case "cwidth":
+        if (press.co) {
+          var nw = Math.max(press.U * 8, Math.min(press.U * 100, press.side * (w.x - press.fixedX)));
+          press.co.w = nw / press.U; press.co.pos = { x: press.fixedX + press.side * nw / 2, y: press.co.pos.y }; press.changed = true;
+          if (press.kind !== "mouse") showLoupe(p);
+          requestDraw();
+        }
+        break;
       case "rotate":
         var nh = findHit({ type: "north" });
         if (nh) { var ang = Math.atan2(w.x - nh.x0, -(w.y - nh.y0)) * 180 / Math.PI; if (E.shiftDown || E.angleLock) ang = Math.round(ang / 15) * 15; E.plan.north.rot = (ang + 360) % 360; requestDraw(); }
@@ -924,7 +1001,8 @@
         if (pr.moved) commit();
         else { insertVertex(pr.m); commit(); renderPanel(); }
         break;
-      case "label": if (pr.moved) commit(); break;
+      case "label": if (pr.moved) commit(); if (pr.hit && pr.hit.type === "setback") renderPanel(); break;
+      case "cwidth": if (pr.changed && pr.co) { rememberCalloutStyle(pr.co); commit(); } renderPanel(); break;
       case "rotate": commit(); renderPanel(); break;
       case "shape": if (!pr.moved) selectShape(pr.s); break;
       case "empty": if (!pr.moved && E.sel) { E.sel = null; renderPanel(); requestDraw(); } break;

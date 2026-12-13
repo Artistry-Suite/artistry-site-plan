@@ -1,7 +1,7 @@
 /* Artistry Site Plan — app shell: start screen, setup, folders, client list, save & export. */
 (function () {
   "use strict";
-  var APP_VERSION = "v1.0.1";
+  var APP_VERSION = "v1.1";
   var SETTINGS_KEY = "asp-settings", SUITE_CONN_KEY = "artistry-suite-connection", CLIENTS_KEY = "asp-clients", QUEUE_KEY = "asp-sheet-queue";
   var APP_NAME_FOR_SHEET = "Site Plan";
   var FOLDERS = ["driveways", "patios", "pooldecks", "walkways", "other"];
@@ -64,6 +64,10 @@
       measured: "Measured", typeValue: "Type a value instead", typeValuePh: "e.g. 2.5", setbackHint: "Leave blank to use the measured distance.",
       segN: "{n} sides", aggName: "Label (optional)", aggNamePh: "e.g. Street to garage", rotate: "Rotate", northHint: "Drag the arrow to move it. Drag the round handle to rotate.", hide: "Hide",
       summaryHint: "Drag the box anywhere on the sheet.", badgeHint: "Drag the badge anywhere on the sheet.", resetPos: "Reset position", sideLabel: "Side length", segLabelHint: "Drag the label to move it.",
+      pcWidth: "Box width", pcAuto: "Auto", pcWidthHint: "Drag the round grips on the sides of the box, or use the slider. The text wraps to fit.",
+      pcSize: "Text size", pcSmaller: "Smaller text", pcBigger: "Bigger text", pcColor: "Text color", pcBox: "Box", pcWhite: "White", pcDark: "Dark", pcClear: "Clear", pcAlign: "Text align", pcCenter: "Center", pcLeft: "Left",
+      cc_black: "Black", cc_white: "White", cc_red: "Red", cc_blue: "Blue", cc_green: "Green",
+      sbLabelHint: "Drag the length label anywhere. A thin line will connect it to the arrows.", sbResetLabel: "Reset label position",
       exportTitle: "Export", format: "Format", exportBtn: "Create & Share", share: "Share", download: "Download", fileName: "File name: {name}",
       buildingPdf: "Building PDF…", buildingJpeg: "Building JPG…", exported: "Created {name}", exportFailed: "Export failed. Try again.", noScaleExport: "Heads up: the scale is not set, so no measurements are on this export.",
       saveTitle: "Save Site Plan", planName: "Plan name", saveTo: "Save to folder", saved: "Saved to {folder}", saveFailed: "Could not save. Storage may be full.",
@@ -125,6 +129,10 @@
       measured: "Medido", typeValue: "Escribir un valor", typeValuePh: "ej. 2.5", setbackHint: "Déjelo vacío para usar la distancia medida.",
       segN: "{n} lados", aggName: "Etiqueta (opcional)", aggNamePh: "ej. Calle al garaje", rotate: "Girar", northHint: "Arrastre la flecha para moverla. Arrastre el círculo para girarla.", hide: "Ocultar",
       summaryHint: "Arrastre el cuadro a cualquier parte.", badgeHint: "Arrastre el sello a cualquier parte.", resetPos: "Volver a su lugar", sideLabel: "Largo del lado", segLabelHint: "Arrastre la etiqueta para moverla.",
+      pcWidth: "Ancho del cuadro", pcAuto: "Auto", pcWidthHint: "Arrastre los puntos redondos a los lados del cuadro, o use la barra. El texto se ajusta solo.",
+      pcSize: "Tamaño del texto", pcSmaller: "Texto más pequeño", pcBigger: "Texto más grande", pcColor: "Color del texto", pcBox: "Cuadro", pcWhite: "Blanco", pcDark: "Oscuro", pcClear: "Sin fondo", pcAlign: "Alineación", pcCenter: "Centro", pcLeft: "Izquierda",
+      cc_black: "Negro", cc_white: "Blanco", cc_red: "Rojo", cc_blue: "Azul", cc_green: "Verde",
+      sbLabelHint: "Arrastre la etiqueta de la medida a donde quiera. Una línea fina la une con las flechas.", sbResetLabel: "Volver la etiqueta a su lugar",
       exportTitle: "Exportar", format: "Formato", exportBtn: "Crear y compartir", share: "Compartir", download: "Descargar", fileName: "Archivo: {name}",
       buildingPdf: "Creando PDF…", buildingJpeg: "Creando JPG…", exported: "Se creó {name}", exportFailed: "No se pudo exportar. Intente otra vez.", noScaleExport: "Ojo: no hay escala, así que no hay medidas en este archivo.",
       saveTitle: "Guardar plano", planName: "Nombre del plano", saveTo: "Guardar en carpeta", saved: "Guardado en {folder}", saveFailed: "No se pudo guardar. El almacenamiento puede estar lleno.",

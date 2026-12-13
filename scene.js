@@ -90,6 +90,21 @@
     return G.fmtLen(setbackFeet(plan, sb), units) + " setback";
   }
 
+  // callout look: older plans have none of these fields and get the defaults (same look as v1.0)
+  var CALLOUT_COLORS = ["#111111", "#ffffff", "#d62828", "#1e6fd9", "#2e7d32"];
+  var CALLOUT_DEFAULT = { ts: 1, tc: INK, bg: "white", al: "center", w: 0 };
+  function calloutStyle(co) {
+    var ts = Number(co && co.ts), w = Number(co && co.w);
+    var tc = co && /^#[0-9a-f]{6}$/i.test(co.tc || "") ? co.tc : INK;
+    return {
+      ts: isFinite(ts) && ts > 0 ? Math.max(0.5, Math.min(4, ts)) : 1,
+      tc: tc,
+      bg: co && (co.bg === "dark" || co.bg === "clear") ? co.bg : "white",
+      al: co && co.al === "left" ? "left" : "center",
+      w: isFinite(w) && w > 0 ? Math.max(8, Math.min(110, w)) : 0
+    };
+  }
+
   function build(plan, opts) {
     var measure = opts.measure, units = opts.units || "ftin";
     var U = unit(plan, opts.labelSize), k = ftPer(plan);
@@ -168,27 +183,42 @@
       var lo = sb.lo || { dx: 0, dy: 0 };
       var size = U * 0.9, x = (a.x + b.x) / 2 + nm.x * U * 0.95 + lo.dx, y = (a.y + b.y) / 2 + nm.y * U * 0.95 + lo.dy;
       var txt = setbackText(plan, sb, units), tw = measure(txt, size, true);
+      // label moved away from its default spot: thin leader line from the label back to the middle of the dimension arrows
+      if (Math.hypot(lo.dx, lo.dy) > U * 1.6) {
+        var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, cr = Math.cos(-rot), sr = Math.sin(-rot);
+        var lx = (mx - x) * cr - (my - y) * sr, ly = (mx - x) * sr + (my - y) * cr;
+        var ep = boxEdgePoint(0, 0, tw / 2 + U * 0.15, size * 0.62, lx, ly);
+        var er = Math.cos(rot), es = Math.sin(rot), ex = x + ep.x * er - ep.y * es, ey = y + ep.x * es + ep.y * er;
+        P.push({ t: "line", x1: ex, y1: ey, x2: mx, y2: my, stroke: INK, w: U * 0.07 });
+        var dd = U * 0.34;
+        P.push({ t: "rect", x: mx - dd / 2, y: my - dd / 2, w: dd, h: dd, fill: INK, fo: 1, rad: dd / 2 });
+      }
       P.push({ t: "text", x: x, y: y, s: txt, size: size, color: INK, bold: true, rot: rot, align: "center", bg: { fill: "#ffffff", fo: 0.85, pad: U * 0.15 } });
       hits.push({ type: "setback", id: sb.id, cx: x, cy: y, w: tw + U * 0.4, hh: size * 1.4, rot: rot, z: 2 });
     });
 
     // ---- callouts ----
     (plan.callouts || []).forEach(function (co) {
-      var size = U * 1.12, lh = size * 1.3, pad = U * 0.6;
-      var lines = wrap(co.text, U * 34, size, true, measure);
+      var st = calloutStyle(co);
+      var size = U * 1.12 * st.ts, lh = size * 1.3, pad = size * (0.6 / 1.12);
+      var custom = st.w > 0, reqW = custom ? st.w * U : 0;
+      var lines = wrap(co.text, custom ? Math.max(reqW - pad * 2, size) : U * 34, size, true, measure);
       var tw = 0; lines.forEach(function (l) { tw = Math.max(tw, measure(l, size, true)); });
-      var bw = tw + pad * 2, bh = lines.length * lh + pad * 1.4;
+      var bw = custom ? Math.max(reqW, tw + pad * 2) : tw + pad * 2, bh = lines.length * lh + pad * 1.4;
       var cx = co.pos.x, cy = co.pos.y;
       var e = boxEdgePoint(cx, cy, bw / 2, bh / 2, co.anchor.x, co.anchor.y);
       if (G.dist(e, co.anchor) > U * 1.2) {
         P.push({ t: "line", x1: e.x, y1: e.y, x2: co.anchor.x, y2: co.anchor.y, stroke: INK, w: U * 0.16 });
         P.push(arrowHead(co.anchor, e, U * 1.1, INK));
       }
-      P.push({ t: "rect", x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh, fill: "#ffffff", fo: 0.96, stroke: INK, sw: U * 0.16, rad: U * 0.4 });
+      var box = { t: "rect", x: cx - bw / 2, y: cy - bh / 2, w: bw, h: bh, stroke: st.tc, sw: U * 0.16, rad: U * 0.4 };
+      if (st.bg === "dark") { box.fill = "#111111"; box.fo = 0.94; } else if (st.bg === "white") { box.fill = "#ffffff"; box.fo = 0.96; }
+      P.push(box);
       lines.forEach(function (l, j) {
-        P.push({ t: "text", x: cx, y: cy - bh / 2 + pad * 0.7 + lh * (j + 0.5), s: l, size: size, color: INK, bold: true, rot: 0, align: "center" });
+        var left = st.al === "left";
+        P.push({ t: "text", x: left ? cx - bw / 2 + pad : cx, y: cy - bh / 2 + pad * 0.7 + lh * (j + 0.5), s: l, size: size, color: st.tc, bold: true, rot: 0, align: left ? "left" : "center" });
       });
-      hits.push({ type: "callout", id: co.id, cx: cx, cy: cy, w: bw, hh: bh, rot: 0, z: 4 });
+      hits.push({ type: "callout", id: co.id, cx: cx, cy: cy, w: bw, hh: bh, rot: 0, z: 4, U: U });
     });
 
     // ---- summary box ----
@@ -317,7 +347,7 @@
     return s.charAt(0).toUpperCase() + s.slice(1) + ".";
   }
 
-  var api = { build: build, unit: unit, ftPer: ftPer, totals: totals, aggTotal: aggTotal, setbackFeet: setbackFeet, setbackText: setbackText, sentence: sentence, ringCmds: ringCmds, hexToRgb: hexToRgb, AGG_COLOR: AGG_COLOR, BRAND: BRAND };
+  var api = { calloutStyle: calloutStyle, CALLOUT_COLORS: CALLOUT_COLORS, CALLOUT_DEFAULT: CALLOUT_DEFAULT, build: build, unit: unit, ftPer: ftPer, totals: totals, aggTotal: aggTotal, setbackFeet: setbackFeet, setbackText: setbackText, sentence: sentence, ringCmds: ringCmds, hexToRgb: hexToRgb, AGG_COLOR: AGG_COLOR, BRAND: BRAND };
   root.SPScene = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof self !== "undefined" ? self : this);

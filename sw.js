@@ -1,4 +1,4 @@
-const CACHE = "artistry-site-plan-v1-0-1";
+const CACHE = "artistry-site-plan-v1-1";
 const ASSETS = [
   "./", "./index.html", "./style.css", "./app.js", "./editor.js", "./scene.js", "./geom.js", "./store.js", "./exporter.js", "./manifest.webmanifest", "./favicon.ico",
   "./icons/favicon-32.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-192-maskable.png", "./icons/icon-512-maskable.png", "./icons/apple-touch-icon.png",
